@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Report, Sazzad Hossen</title>
+<meta name="theme-color" content="#FEFFFA">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hanken-grotesk@5.3.1/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hanken-grotesk@5.3.1/500.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebeeea;color:#404147;font:400 17px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px clamp(14px,4vw,40px);background:#FEFFFA;border-bottom:1px solid #d9dcd6}
+h1{flex:1;min-width:0;margin:0;font-size:clamp(17px,2vw,21px);font-weight:500;line-height:1.25;letter-spacing:-.02em;color:#054861}h1 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:#5d6066}
+a{color:inherit}.b{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 14px;border:1px solid #c9cbc6;border-radius:10px;background:#fff;font-weight:500;font-size:16px;text-decoration:none}.b:hover{border-color:#054861;color:#054861}.b:focus-visible{outline:3px solid #054861;outline-offset:2px}
+.b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1000px;margin:0 auto;padding:clamp(12px,2.5vw,28px) clamp(8px,2.5vw,28px) 60px}
+.pg{position:relative;margin:0 0 14px;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 3px #0001}.pg canvas{display:block;width:100%;height:100%}
+#msg{padding:18vh 20px;text-align:center}
+@media(max-width:600px){.b span{display:none}.b{padding:0}}
+</style></head><body>
+<header><a class="b" id="back" href="./#more" aria-label="Back to the project"><svg viewBox="0 0 16 16"><path d="M15 8H2M7 3 2 8l5 5"/></svg><span>Back</span></a><h1><span id="t">Report</span><small id="n">Opening</small></h1><a class="b" id="dl" href="#" download aria-label="Download the PDF"><svg viewBox="0 0 16 16"><path d="M8 1v10M3.500 7 8 11.500 12.500 7M2 15h12"/></svg><span>Download</span></a></header>
+<main id="m"><p id="msg">Opening the report…</p></main>
+<script type="module">
+// One file per project. The key is the name of the PDF in /reports.
+const D={csa:'8-bit carry save adder',opamp:'2-stage CMOS op-amp in 45nm',sdr:'AM transmission and SDR analysis',bpsk:'BPSK modulation and demodulation',audio:'Audio effects processor',plate:'Automatic license plate recognition',room:'Password room security',sleep:'Anti-sleep alarm for drivers',lead:'Lead controller for an RLC circuit',brake:'Regenerative braking with a BLDC motor',power:'2 kW power system model',fridge:'Mini refrigerator with a Peltier module',eco:'EcoBridge waste recovery plan',cost:'Production cost and profit analysis'};
+const $=i=>document.getElementById(i),k=new URLSearchParams(location.search).get('d'),f=`reports/${k}.pdf`;
+if(!Object.hasOwn(D,k)){$('n').textContent='';$('dl').remove();$('msg').textContent='This report is not here. Go back to the project list to choose another one.'}
+else{
+ $('t').textContent=D[k];document.title=D[k]+', Sazzad Hossen';$('dl').href=f;$('dl').download=D[k]+'.pdf';$('back').href='./#project-'+k;
+ try{
+  const C='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/',L=await import(C+'legacy/build/pdf.min.mjs');
+  L.GlobalWorkerOptions.workerSrc=C+'legacy/build/pdf.worker.min.mjs';
+  const doc=await L.getDocument({url:f,cMapUrl:C+'cmaps/',cMapPacked:true,standardFontDataUrl:C+'standard_fonts/'}).promise,N=doc.numPages;
+  $('n').textContent=N+' pages';$('msg').remove();
+  // Pages are drawn when they come near the screen and cleared when far away, so long reports stay light on a phone
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?draw(e.target):clear(e.target)),{rootMargin:'150% 0px'});
+  const clear=b=>{b.want=0;b.job?.cancel();b.job=null;b.querySelector('canvas')?.remove()};
+  const draw=async b=>{if(b.want)return;b.want=1;const p=await doc.getPage(b.no);if(!b.want)return;const v=p.getViewport({scale:1});b.style.aspectRatio=v.width+'/'+v.height;
+   const w=Math.min(2200,b.clientWidth*Math.min(3,Math.max(2,devicePixelRatio||1))),c=document.createElement('canvas'),s=p.getViewport({scale:w/v.width});c.width=s.width;c.height=s.height;c.setAttribute('role','img');c.setAttribute('aria-label',`Page ${b.no} of ${N}`);
+   const job=b.job=p.render({canvasContext:c.getContext('2d'),viewport:s});try{await job.promise;if(b.want){b.querySelector('canvas')?.remove();b.append(c)}}catch{}};
+  for(let i=1;i<=N;i++){const v=(await doc.getPage(i)).getViewport({scale:1});const b=document.createElement('div');b.className='pg';b.no=i;b.style.aspectRatio=v.width+'/'+v.height;$('m').append(b);io.observe(b)}
+  addEventListener('scroll',()=>{const bs=[...document.querySelectorAll('.pg')];const i=bs.findIndex(b=>b.getBoundingClientRect().bottom>innerHeight*.45);$('n').textContent=`Page ${i<0?N:i+1} of ${N}`},{passive:true});
+ }catch(e){$('n').textContent='';const m=$('msg')||$('m').appendChild(document.createElement('p'));m.id='msg';m.innerHTML=`The reader could not open here. <a href="${f}">Open the PDF instead</a>.`}
+}
+</script></body></html>
