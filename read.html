@@ -10,7 +10,7 @@ a{color:inherit}.b{flex:none;display:inline-flex;align-items:center;justify-cont
 .b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 main{max-width:1000px;margin:0 auto;padding:clamp(12px,2.5vw,28px) clamp(8px,2.5vw,28px) 60px}
 .pg{position:relative;margin:0 0 14px;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 3px #0001}.pg canvas{display:block;width:100%;height:100%}
-@media(prefers-reduced-motion:no-preference){.pg canvas,video{animation:pop .7s cubic-bezier(.2,1.2,.36,1) backwards}@keyframes pop{from{opacity:0;translate:0 60px;scale:.94}}}
+@media(prefers-reduced-motion:no-preference){.pg canvas,video{animation:pop .8s cubic-bezier(.2,1,.32,1) backwards}@keyframes pop{from{opacity:0;translate:0 28px}}}
 video{display:block;width:100%;aspect-ratio:1322/720;border-radius:10px;background:#0c0c0c}
 #msg{padding:18vh 20px;text-align:center}
 @media(max-width:600px){.b span{display:none}.b{padding:0}}
@@ -19,11 +19,11 @@ video{display:block;width:100%;aspect-ratio:1322/720;border-radius:10px;backgrou
 <main id="m"><p id="msg">Opening…</p></main>
 <script type="module">
 // One file per project. The key is the name of the PDF in /reports.
-const D={csa:'8-bit carry save adder',opamp:'2-stage CMOS op-amp in 45nm',sdr:'AM transmission and SDR analysis',bpsk:'BPSK modulation and demodulation',audio:'Audio effects processor',plate:'Automatic license plate recognition',room:'Password room security',sleep:'Anti-sleep alarm for drivers',lead:'Lead controller for an RLC circuit',brake:'Regenerative braking with a BLDC motor',power:'2 kW power system model',fridge:'Mini refrigerator with a Peltier module',eco:'EcoBridge waste recovery plan',cost:'Production cost and profit analysis',glove:'Smart glove for sign language',nanofet:'InGaN gate-all-around nano-FET',travel:'Travel Easy ticket booking'},V=['travel'];
-const $=i=>document.getElementById(i),k=new URLSearchParams(location.search).get('d'),x=V.includes(k)?'.mp4':'.pdf',f='reports/'+k+x;
+const D={csa:'8-bit carry save adder',opamp:'2-stage CMOS op-amp in 45nm',sdr:'AM transmission and SDR analysis',bpsk:'BPSK modulation and demodulation',audio:'Audio effects processor',plate:'Automatic license plate recognition',room:'Password room security',sleep:'Anti-sleep alarm for drivers',lead:'Lead controller for an RLC circuit',brake:'Regenerative braking with a BLDC motor',power:'2 kW power system model',fridge:'Mini refrigerator with a Peltier module',eco:'EcoBridge waste recovery plan',cost:'Production cost and profit analysis',glove:'Smart glove for sign language',nanofet:'InGaN gate-all-around nano-FET',travel:'Travel Easy ticket booking',capstone:'2.45 GHz CMOS RF receiver front-end',capstoneslides:'2.45 GHz receiver, slides'},V=['travel'];
+const $=i=>document.getElementById(i),k=new URLSearchParams(location.search).get('d'),x=V.includes(k)?'.mp4':'.pdf',f={capstone:'capstone_report.pdf',capstoneslides:'capstone_slides.pdf'}[k]||'reports/'+k+x;
 if(!Object.hasOwn(D,k)){$('n').textContent='';$('dl').remove();$('msg').textContent='This report is not here. Go back to the project list to choose another one.'}
 else{
- $('t').textContent=D[k];document.title=D[k]+', Sazzad Hossen';$('dl').href=f;$('dl').download=D[k]+x;$('dl').ariaLabel='Download the '+(x==='.mp4'?'video':'PDF');$('back').href='./#project-'+k;
+ $('t').textContent=D[k];document.title=D[k]+', Sazzad Hossen';$('dl').href=f;$('dl').download=D[k]+x;$('dl').ariaLabel='Download the '+(x==='.mp4'?'video':'PDF');$('back').href=k.startsWith('capstone')?'./#work':'./#project-'+k;
  if(x==='.mp4'){$('n').textContent='Video';$('msg').outerHTML=`<video controls playsinline preload="metadata" poster="projects/${k}-poster.webp" src="${f}"></video>`}
  else try{
   const C='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/',L=await import(C+'legacy/build/pdf.min.mjs');
