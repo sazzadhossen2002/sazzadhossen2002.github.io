@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>আমার জন্মদিনে পৃথিবী</title>
+<meta name="claude:search" content="Birthday history timeline. A person enters a birth date and sees what happened in the world on every birthday since, from Wikipedia, with their age each year. Makes a vertical animated video of a boat travelling a river, or a picture. Bangla text, deep green and red. Similar to an on-this-day calendar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="আমার জন্মদিনে পৃথিবী">
+<meta property="og:description" content="জন্ম তারিখ দাও। দেখো তোমার প্রতিটা জন্মদিনে পৃথিবীতে কী হয়েছিল।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&display=swap">
+<style>
+/* River journey: bottle green and red from the flag, one palette in both themes. */
+:root{color-scheme:dark;--g:#06281f;--g2:#0d4a37;--r:#f42a41;--w:#fff8ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:var(--w);font:400 17px/1.6 "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.15;margin:0;text-wrap:balance}h2{font-size:clamp(28px,4vw,40px)}p{margin:0;max-width:60ch}
+.band{padding:clamp(28px,5vw,60px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+button{font:600 17px/1.2 "Anek Bangla",system-ui,sans-serif;min-height:48px;padding:12px 20px;border:0;border-radius:10px;background:var(--g2);color:var(--w);cursor:pointer}
+button.p{background:var(--r);color:#fff;font-size:20px;font-weight:800;min-height:56px}
+button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,select{font:400 17px/1.3 "Anek Bangla",system-ui,sans-serif;min-height:50px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:var(--w);color:#0b211a}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:clamp(24px,6vw,84px);align-items:center}
+h1{font-size:clamp(36px,5.6vw,60px)}#f{display:grid;gap:14px;margin-top:22px;max-width:460px}
+#f label{display:grid;gap:4px;font-weight:600}.d{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:8px}
+#err{background:var(--w);color:#a10d22;border-radius:10px;padding:8px 14px;font-weight:600}
+#st{display:grid;gap:10px;scroll-margin:12px}#cv,#out video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#000}
+.row{display:flex;gap:10px;align-items:center}.row button{flex:1}#seek{min-height:28px;padding:0;background:none;accent-color:var(--r)}
+#what{text-align:center;font-size:15px;max-width:none}#out{display:grid;gap:10px}
+@media(max-width:680px){#top .in{grid-template-columns:minmax(0,1fr)}#st{max-width:350px;width:100%;margin:auto}}
+</style>
+<section id="top" class="band"><div class="in">
+ <div>
+  <h1>তোমার প্রতিটা জন্মদিনে পৃথিবীতে কী হয়েছিল?</h1>
+  <form id="f">
+   <label>জন্ম তারিখ<span class="d"><select id="bd" aria-label="দিন"></select><select id="bm" aria-label="মাস"></select><select id="by" aria-label="বছর"></select></span></label>
+   <label>নাম (না দিলেও চলবে)<input id="nm" maxlength="18" autocomplete="given-name"></label>
+   <p id="err" role="alert" hidden></p>
+   <button class="p" id="go">আমার জন্মদিনগুলো দেখাও</button>
+   <p style="font-size:15px">শুধু তারিখটা দিয়ে উইকিপিডিয়ায় খোঁজা হয়। তোমার নাম কোথাও পাঠানো হয় না, কিছু জমাও রাখা হয় না।</p>
+  </form>
+ </div>
+ <div id="st">
+  <canvas id="cv" width="1080" height="1920" role="img" aria-label="তোমার টাইমলাইনের ভিডিও"></canvas>
+  <div id="ctl"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="ভিডিওর অবস্থান"><div class="row"><button id="play">থামাও</button><button id="snd">শব্দসহ দেখো</button></div></div>
+  <p id="what">নমুনা: ১৪ আগস্ট ২০০৩ এ জন্ম, কয়েকটা বছর</p>
+  <div class="row" id="mk"><button class="p" id="make">ভিডিও বানাও</button><button id="img" style="min-height:56px">ছবি</button></div>
+  <div id="out" hidden></div>
+ </div>
+</div></section>
+<style>
+#pick{background:var(--w);color:#0b211a}#ev{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:10px}
+#ev>li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;background:#e6e4d3;border-radius:12px;padding:14px 16px}#ev>li.on{background:var(--g2);color:var(--w)}
+#ev .a{text-align:center;font-weight:800;font-size:38px;line-height:1}#ev .a small{display:block;font-size:15px;font-weight:600;margin-top:4px}
+#ev h3{margin:0;font-size:16px;font-weight:600}#ev p{font-size:18px;line-height:1.45;max-width:none}
+#ev summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}#ev details ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#ev details button{width:100%;text-align:left;font-weight:400;line-height:1.45;font-size:16px;background:#fffdf4;color:#0b211a}#ev details button[aria-pressed=true]{outline:3px solid var(--r)}
+#ev img{display:block;width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;object-position:50% 20%;border-radius:8px;margin:8px 0 4px}#ev figure{margin:0}#ev figcaption{font-size:13px;opacity:.85}
+#ev .t{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:15px}#ev label{display:flex;gap:8px;align-items:center;min-height:44px}#ev input{width:22px;height:22px;min-height:0;accent-color:var(--r)}#ev a{color:inherit}
+#pick :focus-visible{outline-color:var(--r)}
+@media(max-width:520px){#ev>li{grid-template-columns:58px minmax(0,1fr);gap:10px;padding:12px}#ev .a{font-size:30px}}
+</style>
+<section id="pick" class="band"><div class="in"><h2>প্রতিটা জন্মদিন</h2><p id="sum"></p><ol id="ev"></ol></div></section>
+<section class="band"><div class="in"><p style="font-size:15px">সব ঘটনা ও ছবি উইকিপিডিয়া ও উইকিমিডিয়া কমন্স থেকে নেওয়া (<a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:inherit">লেখার লাইসেন্স</a>), ভিডিওর জন্য ছোট করা। ইংরেজি ঘটনাগুলো যন্ত্র দিয়ে অনুবাদ করা, তাই নাম বা বাক্যে ভুল থাকতে পারে। অনুবাদের জন্য শুধু ঘটনার লেখাটা মাইমেমোরি নামের একটা সেবায় পাঠানো হয়।</p></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),SITE=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0/.test(location.host)?(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,''):'';
+const MB=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'],ME=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let G=0; // 0 Bangla script, 1 Banglish
+const N=n=>G?String(n):String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),L=(a,b)=>G?b:a,comma=n=>N(n.toLocaleString('en-IN'));
+
+/* ---------- what happened, straight from Wikipedia ---------- */
+const DN=[['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'],['Robibar','Shombar','Mongolbar','Budhbar','Brihoshpotibar','Shukrobar','Shonibar']];
+const en=x=>x.replace(/[০-৯]/g,c=>c.charCodeAt(0)-0x9e6),box=document.createElement('textarea');
+function clean(w){ // wiki markup to plain text
+ w=w.replace(/<!--[\s\S]*?-->/g,'').replace(/<ref[^>]*\/>/gi,'').replace(/<ref[\s\S]*?<\/ref>/gi,'');
+ for(let i=0;i<6&&/\{\{[^{}]*\}\}/.test(w);i++)w=w.replace(/\{\{([^{}]*)\}\}/g,(m,b)=>{const p=b.split('|'),n=p[0].trim().toLowerCase();return/^(convert|cvt)$/.test(n)?p[1]+' '+(p[2]||''):/^(nowrap|nobr|lang|small|ill|flag|flagicon|ship|uss|hms|abbr|circa|c\.)$/.test(n)?(n==='lang'?p[2]:p[1])||'':/^(snd|spnd|ndash|dash)$/.test(n)?' – ':''});
+ w=w.replace(/\[\[(?:File|Image|চিত্র):[^\]]*\]\]/gi,'').replace(/\[https?:[^\]]*\]/g,'').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g,'$1').replace(/'{2,}/g,'').replace(/<[^>]+>/g,' ').replace(/[{}\[\]]/g,'');
+ box.innerHTML=w.replace(/</g,'&lt;');return box.value.replace(/\s+/g,' ').replace(/\s+([.,;:।])/g,'$1').trim()}
+const BAD=/\bkill|\bdead\b|\bdie[sd]?\b|death|bomb|attack|massacre|murder|crash|shoot|shot\b|explo|injur|\bwar\b|militant|rape|hostage|execut|earthquake|flood|hurricane|cyclone|typhoon|storm\b|wildfire|disaster|collaps|outbreak|kidnap|arrest|charged|ভূমিকম্প|বন্যা|ঘূর্ণিঝড়|ধস|অপহরণ|গ্রেপ্তার|অভিযুক্ত|নিহত|হত্যা|বিস্ফোরণ|বোমা|মৃত্যু|বিধ্বস্ত|আহত|গণহত্যা|যুদ্ধ/i,
+ GOOD=/cricket|world cup|olympic|champion|\bwins?\b|\bwon\b|medal|launch|space|nasa|\bmoon\b|mars|record|\bfirst\b|discover|scien|releas|premier|film|album|opens?\b|independen|ক্রিকেট|বিশ্বকাপ|অলিম্পিক|জয়|চ্যাম্পিয়ন|উৎক্ষেপণ|মহাকাশ|প্রথম|আবিষ্কার|স্বাধীন|চালু|উদ্বোধন|প্রতিষ্ঠ/i,BD=/bangladesh|dhaka|chittagong|chattogram|বাংলাদেশ|ঢাকা|চট্টগ্রাম/i;
+const BN=/[\u0985-\u09b9]/,item=(t,base,src,l=[])=>({t,src,l,bad:BAD.test(t),s:base+(BD.test(t)?40:0)+(GOOD.test(t)?18:0)-(BAD.test(t)?32:0)-(t.length>220?6:0)});
+const wiki=(lang,t)=>`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g,'_'))}`;
+async function get(lang,titles,redir){const o={},jobs=[];for(let i=0;i<titles.length;i+=20)jobs.push(titles.slice(i,i+20));
+ await Promise.all(jobs.map(async j=>{let more={};for(let n=0;n<8&&more;n++){const q=new URLSearchParams({action:'query',prop:'revisions',rvprop:'content',rvslots:'main',format:'json',formatversion:'2',origin:'*',titles:j.join('|'),...(redir?{redirects:'1'}:{}),...more});
+  const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?${q}`);if(!r.ok)throw Error(r.status);const d=await r.json();for(const p of d.query?.pages||[]){const c=p.revisions?.[0]?.slots?.main?.content;if(c)o[p.title]=c}more=d.continue}}));return o}
+const SKIP=/^(?:\d{1,4}s?|[০-৯]{1,4}|[A-Z][a-z]+ \d{1,2}|\d{1,2} [A-Z][a-z]+|[০-৯]{1,2} \S+|\S+ [০-৯]{1,2}|(?:File|Image|Category|চিত্র|wikt|en|s):.*)$/;
+const links=(w,lang='en')=>[...w.replace(/<ref[\s\S]*?(?:<\/ref>|\/>)/gi,'').matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim()).filter(t=>t&&!SKIP.test(t)).map(t=>({lang,t}));
+function dayPage(w,stop,lang){const i=w.search(stop),out=[];for(const l of(i<0?w:w.slice(0,i)).split('\n')){if(!/^\*/.test(l))continue;const m=en(clean(l.replace(/^\*+/,''))).match(/^(\d{4})(?!\d)\s*(?:সালে|সাল|খ্রিস্টাব্দ|খ্রিষ্টাব্দ)?\s*[-–—:]\s*(.+)/);if(m)out.push([+m[1],clean(l.replace(/^\*+/,'')).replace(/^[\d০-৯]{4}[^-–—:]*[-–—:]\s*/,''),links(l,lang)])}return out}
+function newsPage(w){const i=w.indexOf('content=');if(i>=0)w=w.slice(i+8);w=w.replace(/<!--[\s\S]*?-->/g,'');const out=[],L=w.split('\n');let cat='',top=[],tl=[];
+ L.forEach((l,i)=>{const h=l.match(/^(?:;|'{3})\s*([^*'].*?)(?:'{3})?\s*$/);if(h){cat=h[1];return}const m=l.match(/^(\*+)\s*(.*)/);if(!m)return;const d=m[1].length,t=clean(m[2]).replace(/[:\s]+$/,'');top.length=tl.length=d-1;const own=links(m[2]);const kid=(L[i+1]||'').match(/^\*+/)?.[0].length>d;
+  if(kid){top[d-1]=t;tl[d-1]=own;return}const head=top.filter(Boolean).pop();if(t.length>24)out.push({t:head&&!t.includes(head)?head+': '+t:t,l:[...own,...tl.filter(Boolean).flat()],b:/sport|science|art|culture/i.test(cat)?14:0})});return out}
+function dated(w,d,m,lang='en'){ // "* August 14 – …", "* 14 August – …" and bullets nested under a bare date
+ const i=w.search(/\n==\s*(Births|Deaths|Births and deaths|Notable births|Notable deaths|জন্ম|মৃত্যু)\s*==/i);if(i>0)w=w.slice(0,i);const M=ME[m-1],bM=MB[m-1],bd=bn(d),D=new RegExp(`^(?:${M} ${d}|${d} ${M}|${bM} ${bd}(?![০-৯])|${bd} ${bM})(?!\\d)(?:\\s*[–-]\\s*(?:[A-Z][a-z]+ )?\\d{1,2}(?: [A-Z][a-z]+)?(?=\\s*[–—:]))?\\s*[–—:-]?\\s*(.*)$`),out=[];let on=0;
+ for(const l of w.split('\n')){const b=l.match(/^(\*+)\s*(.*)/);if(!b){if(l.trim())on=0;continue}const t=clean(b[2]);if(b[1].length>1){if(on)out.push({t,l:links(b[2],lang)});continue}const h=t.match(D);on=0;if(h){if(h[1])out.push({t:h[1],l:links(b[2],lang)});else on=1}}return out.filter(e=>e.t.length>20)}
+function monthPage(w,d,m){const k=w.search(new RegExp(`\\n==[^\\n]*(?:${ME[m-1]} ${d}|${d} ${ME[m-1]})(?!\\d)[^\\n]*==`));if(k<0)return[];const r=w.slice(k+3),e=r.search(/\n==/);return(e<0?r:r.slice(0,e)).split('\n').filter(l=>/^\*/.test(l)).map(l=>({t:clean(l.replace(/^\*+/,'')),l:links(l)})).filter(e=>e.t.length>24)}
+async function history(b,say){
+ const now=new Date(),ys=[];for(let y=b.y;y<=now.getFullYear();y++){const c=new Date(y,b.m-1,b.d);if(c.getDate()===b.d&&c<=now)ys.push(y)}
+ const Y=Object.fromEntries(ys.map(y=>[y,[]])),M=ME[b.m-1],dayT=`${M} ${b.d}`,bnT=`${bn(b.d)} ${MB[b.m-1]}`,add=(y,t,s,src,l)=>{if(Y[y]&&t&&!Y[y].some(e=>e.t.slice(0,60)===t.slice(0,60)))Y[y].push(item(t,s,src,l))};
+ say(10);const news=ys.filter(y=>y>=2002).map(y=>`Portal:Current events/${y} ${M} ${b.d}`),yr=ys.flatMap(y=>[`${y} in Bangladesh`,...(y<2002?[String(y)]:[]),...(y<1982?[`${M} ${y}`]:[])]);
+ const[bp,by,ep,np,yp]=await Promise.all([get('bn',[bnT],1).catch(()=>({})),get('bn',ys.map(y=>bn(y))).catch(()=>({})),get('en',[dayT]),get('en',news),get('en',yr)]);say(45);
+ const ew=ep[dayT]||'',eD={},bD={};for(const e of dayPage(ew,/\n==\s*Births/,'en'))(eD[e[0]]??=[]).push(e);for(const w of Object.values(bp))for(const e of dayPage(w,/\n==\s*(জন্ম|মৃত্যু)/,'bn'))(bD[e[0]]??=[]).push(e);
+ for(const y of ys){const a=bD[y]||[],c=eD[y]||[];a.forEach((e,i)=>add(y,e[1],62,wiki('bn',bnT),[...(a.length===c.length?c[i][2]:c.length===1&&a.length===1?c[0][2]:[]),...e[2]]));if(c.length>a.length)for(const e of c)add(y,e[1],a.length?8:35,wiki('en',dayT),e[2])}
+ for(const[t,w]of Object.entries(by)){const y=+en(t);for(const e of dated(w,b.d,b.m,'bn'))add(y,e.t,58,wiki('bn',t),e.l)}
+ for(const[t,w]of Object.entries(np)){const y=+t.match(/\/(\d{4})/)[1];for(const e of newsPage(w))add(y,e.t,10+e.b,wiki('en',t),e.l)}
+ for(const[t,w]of Object.entries(yp)){const y=+t.match(/\d{4}/)[0],src=wiki('en',t);if(/^[A-Z][a-z]+ \d{4}$/.test(t))for(const e of monthPage(w,b.d,b.m))add(y,e.t,26,src,e.l);else for(const e of dated(w,b.d,b.m))add(y,(/Bangladesh/.test(t)&&!BD.test(e.t)?'Bangladesh: ':'')+e.t,30,src,e.l)}
+ const gap=ys.filter(y=>!Y[y].length);if(gap.length){say(50);const x=await get('en',gap.flatMap(y=>[`${y} in India`,`${y} in the United Kingdom`,`${y} in the United States`,`${y} in sports`])).catch(()=>({}));for(const[t,w]of Object.entries(x))for(const e of dated(w,b.d,b.m))add(+t.slice(0,4),e.t,12,wiki('en',t),e.l);
+  const bi=ew.search(/\n==\s*Births/),di=ew.search(/\n==\s*Deaths/);if(bi>0)for(const[y,t,k]of dayPage(ew.slice(bi+4,di>0?di:undefined),/$^/,'en'))if(gap.includes(y)&&!Y[y].some(e=>!e.born)){add(y,t,4,wiki('en',dayT),k);const l=Y[y].at(-1);if(l)l.born=1}}
+ for(const y of ys)Y[y].sort((a,b)=>b.s-a.s);say(55);return Y}
+/* ---------- Bangla text and real photos ---------- */
+let native=null,nativeWait=null,grace=null,webOff=0;const memo={};try{Object.assign(memo,JSON.parse(localStorage.jonmodin||'{}'))}catch{}
+function wake(){ // Chrome's own on-device translator, where it exists
+ if(native||nativeWait||!('Translator'in self))return;nativeWait=Translator.create({sourceLanguage:'en',targetLanguage:'bn'}).then(t=>native=t).catch(()=>nativeWait=null)}
+async function viaNative(t){const o=await native.translate(t);if(!BN.test(o))throw 0;return o}
+async function viaWeb(t){if(webOff>Date.now())throw Error('quota');const c=new AbortController,k=setTimeout(()=>c.abort(),12000);try{const r=await fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:t,langpair:'en|bn'}),{signal:c.signal}),d=await r.json(),o=d.responseData?.translatedText||'';if(d.quotaFinished||+d.responseStatus!==200||!BN.test(o)||/MYMEMORY/i.test(o)){if(d.quotaFinished||/MYMEMORY/i.test(o)||r.status===429)webOff=Date.now()+60000;throw Error('quota')}return o}finally{clearTimeout(k)}}
+async function toBangla(e){if(BN.test(e.t)||e.bn)return;const q=short(e.t,170);if(memo[q]){e.bn=memo[q];return}
+ let o='';try{o=native?await viaNative(q):await viaWeb(q)}catch{try{if(!native&&nativeWait)await(grace??=Promise.race([nativeWait,new Promise(r=>setTimeout(r,20000))]));if(native)o=await viaNative(q)}catch{}}
+ if(o){box.innerHTML=o.replace(/</g,'&lt;');e.bn=bn(box.value.replace(/\s+/g,' ').trim());memo[q]=e.bn;try{localStorage.jonmodin=JSON.stringify(memo)}catch{}}}
+async function pool(a,n,f){let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length)await f(a[i++])}))}
+const BADPIC=/\.svg$|flag|coat[_ ]of|logo|[_ ]map|map[_ ]|locator|emblem|\bseal|icon|route|diagram|signature|\.gif$|\.tiff?$/i;
+async function ask(lang,p){const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?`+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',...p}));if(!r.ok)throw Error(r.status);return(await r.json()).query||{}}
+const loadImg=u=>new Promise((y,n)=>{const i=new Image;i.crossOrigin='anonymous';i.onload=()=>y(i);i.onerror=n;i.src=u});
+async function photos(ev){ev=ev.filter(e=>e.img===undefined&&e.l?.length);const info={};
+ for(const lang of['en','bn']){const ts=[...new Set(ev.flatMap(e=>e.l.filter(l=>l.lang===lang).slice(0,7).map(l=>l.t)))],jobs=[];for(let i=0;i<ts.length;i+=50)jobs.push(ts.slice(i,i+50));
+  await pool(jobs,3,async j=>{try{const q=await ask(lang,{prop:'pageimages|langlinks',piprop:'thumbnail|name',pithumbsize:'960',pilicense:'free',pilimit:'50',lllang:'bn',lllimit:'max',redirects:'1',titles:j.join('|')}),to={};for(const k of['normalized','redirects'])for(const m of q[k]||[])to[m.from]=m.to;const by=Object.fromEntries((q.pages||[]).map(p=>[p.title,p]));
+   for(const t of j){let u=t;for(let n=0;n<4&&to[u];n++)u=to[u];const p=by[u];if(p?.thumbnail&&!BADPIC.test(p.pageimage)&&p.thumbnail.width>=300)info[lang+t]={u:p.thumbnail.source,w:p.thumbnail.width,h:p.thumbnail.height,f:p.pageimage,cap:lang==='bn'?p.title:p.langlinks?.[0]?.title||'',t:u}}}catch(x){console.warn(x)}})}
+ for(const e of ev){let best=null,bs=-9;e.l.slice(0,14).forEach((l,i)=>{const p=info[l.lang+l.t];if(!p)return;const s=(/\d/.test(p.t)?4:0)+(/collapse|earthquake|crash|disaster|flight|election|cup|olympic|expedition|mission|bridge|stadium/i.test(p.t)?3:0)+(p.w>=p.h?1:0)-i*.45;if(s>bs){bs=s;best=p}});e.img=best||null}
+ const fs=[...new Set(ev.map(e=>e.img?.f).filter(Boolean))],cred={};for(let i=0;i<fs.length;i+=40)try{const q=await ask('en',{prop:'imageinfo',iiprop:'extmetadata',iiextmetadatafilter:'Artist|LicenseShortName',titles:fs.slice(i,i+40).map(f=>'File:'+f).join('|')});for(const p of q.pages||[]){const m=p.imageinfo?.[0]?.extmetadata;if(m)cred[p.title.replace(/^File:/,'').replace(/_/g,' ')]=[new DOMParser().parseFromString(m.Artist?.value||'','text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,38),(m.LicenseShortName?.value||'').replace(/^public domain$/i,'সবার জন্য উন্মুক্ত')].filter(Boolean).join(', ')}}catch(x){console.warn(x)}
+ await pool(ev.filter(e=>e.img),6,async e=>{const p=e.img;p.by=cred[p.f.replace(/_/g,' ')]||'';if(!p.by){e.img=null;return}try{p.el=await loadImg(p.u)}catch{try{p.el=await loadImg(p.u.replace('//thumb.','//upload.').replace(/\?.*$/,''))}catch{e.img=null}}})}
+async function enrich(ev,say=()=>{}){let n=0;await Promise.all([pool(ev,4,async e=>{await toBangla(e);say(++n/ev.length)}),photos(ev).catch(x=>console.warn(x))])}
+const ok=e=>e&&(BN.test(e.t)||e.bn);
+async function settle(ys,say){ // Bangla for every chosen event; where that fails, another event that has it
+ await enrich(ys.map(y=>Y[y][Pick[y]]).filter(Boolean),say);const alt=[];for(const y of ys)if(Y[y].length&&!ok(Y[y][Pick[y]])){const i=Y[y].findIndex(ok);if(i>=0){Pick[y]=i;alt.push(Y[y][i])}}if(alt.length)await photos(alt).catch(()=>{});for(const y of ys)ok(Y[y][Pick[y]])?0:On.delete(y)}
+const short=(t,n)=>{const m=t.match(/^.{45,}?[.।](?=\s|$)/);if(m&&m[0].length<=n)return m[0];if(t.length<=n)return t;return t.slice(0,n).replace(/[\s,;:–-]+\S*$/,'')+'…'};
+const words=e=>(e.born?'এই দিনে জন্ম: ':'')+(e.bn||e.t);
+const PM=[[/space|nasa|rocket|satellite|moon|mars\b|orbit|মহাকাশ|উপগ্রহ/i,'rocket'],[/olympic|champion|medal|trophy|\bwins? the\b|\bwon\b|অলিম্পিক|চ্যাম্পিয়ন/i,'cup'],[/cricket|football|soccer|world cup|stadium|league|tennis|\bF\.C|ক্রিকেট|ফুটবল/i,'field'],[/internet|google|facebook|microsoft|software|website|computer|ইন্টারনেট/i,'net'],[/album|song|music|concert|গান/i,'song'],[/film|television|\btv\b|series|চলচ্চিত্র|টেলিভিশন/i,'tv'],[/mobile phone|telecom|iphone/i,'tower'],[/school|universit|বিশ্ববিদ্যালয়/i,'school'],[/bridge|সেতু/i,'jamuna']];
+
+/* ---------- ages ---------- */
+let B={d:14,m:8,y:2003,n:''},Y={},Pick={},On=new Set,Film={sc:[],dur:1};
+const lived=()=>Math.max(0,Math.floor((Date.now()-Date.UTC(B.y,B.m-1,B.d))/864e5)),years=()=>Object.keys(Y).map(Number),wd=y=>DN[G][new Date(y,B.m-1,B.d).getDay()],CYC=['dawn','day','gold','dusk','night'];
+function auto(){Pick={};On=new Set;const h=years().filter(y=>Y[y].length);for(const y of h)Pick[y]=0;if(h.length<=30)h.forEach(y=>On.add(y));else{const top=[...h].sort((a,b)=>Y[b][0].s-Y[a][0].s);On.add(h[0]);On.add(h.at(-1));for(const y of top)if(On.size<30)On.add(y)}}
+function build(){const h=years().filter(y=>On.has(y)&&ok(Y[y][Pick[y]])),sc=[{k:'in',sky:'dawn',d:3.4,a:0,pic:'cake',e:{y:B.y},age:0}];
+ h.forEach((y,i)=>{const v=Y[y][Pick[y]],a=y-B.y,t=short(words(v),165);let pic=v.bad||v.born?null:PM.find(p=>p[0].test(v.t))?.[1];if(!pic)pic=v.bad?'paper':v.born?'cake':['paper','balloon','cake'][i%3];sc.push({k:'ev',e:{y},t,n:Y[y].length-1,ph:v.img?.el?v.img:null,pic,age:a,sky:v.bad?['dusk','rain','night','gold'][i%4]:CYC[i%5],d:h.length>20?3.2:3.8,a})});
+ sc.push({k:'end',sky:'flag',d:5.4,a:h.length?h.at(-1)-B.y:0});let s=0;for(const q of sc){q.s=s;s+=q.d}Film={sc,dur:s};Beat=null}
+
+/* ---------- paint ---------- */
+const SKY={dawn:['#152c4a','#8a3f66','#ffb07c'],day:['#0a4a55','#1f7f7d','#f3d692'],gold:['#471833','#b23c36','#ffc661'],dusk:['#170f38','#5d2460','#f2745c'],night:['#040916','#0b2138','#2f6672'],rain:['#131d26','#2b444e','#86a39e'],flag:['#04211a','#0b5a42','#e2b65c']};
+const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=cl(v);return v*v*(3-2*v)},out=v=>1-(1-cl(v))**3,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,k)=>{a=hex(a);b=hex(b);return'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k))+')'};
+const rnd=i=>{const s=Math.sin(i*127.1+11)*43758.5;return s-Math.floor(s)},H=1290;
+const FN='"Anek Bangla","Noto Sans Bengali",sans-serif';
+function T(x,t,y,s,w=800,max=930,px=540){do x.font=`${w} ${s}px ${FN}`;while(x.measureText(t).width>max&&(s-=3)>26);x.fillText(t,px,y);return s}
+const P=(x,...a)=>{x.beginPath();a.forEach(([p,q],i)=>i?x.lineTo(p,q):x.moveTo(p,q));x.closePath();x.fill()};
+const R=(x,a,b,c,d)=>x.fillRect(a,b,c,d),O=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const dk='#0a1a1c',lit='#ffd98a',red='#f42a41';
+const CAKE=['#f7a8b8','#fff3df','#f42a41'];
+/* pictures stand on y=0, about 640 wide, 330 high */
+const PIC={
+ cake(x,t,q){const n=Math.min(12,Math.max(1,q?.age||1));x.fillStyle=dk;x.beginPath();x.ellipse(0,-6,250,20,0,0,7);x.fill();[[210,-130,120],[150,-235,105]].forEach(([w,y,h],i)=>{x.fillStyle=i?'#fff3df':'#f7a8b8';x.beginPath();x.roundRect(-w,y,w*2,h,14);x.fill();x.fillStyle=i?red:'#fff3df';x.beginPath();x.moveTo(-w,y+4);for(let a=-w;a<w-1;a+=w/4)x.quadraticCurveTo(a+w/8,y+66+(Math.round(a)%3)*8,a+w/4,y+24);x.lineTo(w,y+4);x.fill()});
+  for(let i=0;i<n;i++){const a=n===1?0:-125+i*250/(n-1);x.fillStyle=i%2?'#2aa57a':red;R(x,a-6,-292,12,58);x.fillStyle='rgba(255,217,138,.28)';O(x,a,-312,26);x.fillStyle=lit;x.beginPath();x.ellipse(a+Math.sin(t*9+i)*2,-312,8,17,0,0,7);x.fill()}},
+ balloon(x,t){[[-150,-300,red],[-60,-390,'#ffcf57'],[50,-330,'#2aa57a'],[145,-400,'#fff3df'],[210,-280,'#f7a8b8']].forEach(([a,y,c],i)=>{const b=y+Math.sin(t*1.3+i)*14;x.strokeStyle='rgba(255,248,234,.6)';x.lineWidth=3;x.beginPath();x.moveTo(a,b+60);x.quadraticCurveTo(a*.6,b+190,0,-10);x.stroke();x.fillStyle=c;x.beginPath();x.ellipse(a,b,50,62,0,0,7);x.fill();P(x,[a-9,b+72],[a+9,b+72],[a,b+58]);x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(a-18,b-20,9,17,.5,0,7);x.fill()});x.fillStyle=dk;R(x,-46,-26,92,26)},
+ paper(x,t,q){x.save();x.translate(0,-190);x.rotate(-.05);x.fillStyle='rgba(0,0,0,.3)';R(x,-160,-172,350,370);x.fillStyle='#d9d2bd';R(x,-172,-180,350,366);x.fillStyle='#f6f0df';R(x,-184,-188,350,366);x.fillStyle='#17241f';x.textAlign='center';x.textBaseline='alphabetic';x.font='800 84px '+FN;x.fillText(N(q?.e?.y||''),-9,-108);R(x,-164,-88,310,6);x.fillStyle='#8b8674';R(x,-164,-66,190,120);for(let i=0;i<5;i++)R(x,42,-66+i*25,104,10);for(let i=0;i<4;i++)R(x,-164,74+i*24,i===3?180:310,10);x.fillStyle='#c9c3ae';O(x,-24,-30,15);x.fillStyle='#4b5a50';P(x,[-158,54],[-105,-22],[-62,30],[-30,2],[20,54]);x.restore()},
+ field(x,t){x.fillStyle=dk;x.beginPath();x.ellipse(0,0,400,95,0,Math.PI,0);x.fill();for(let i=0;i<46;i++){x.fillStyle=[red,'#fff','#1f9d6b',lit][i%4];O(x,-340+i*15,-34-46*Math.sqrt(Math.max(0,1-((-340+i*15)/390)**2))+rnd(i)*20-Math.abs(Math.sin(t*5+i))*7,6)}
+  for(const a of[-330,-190,190,330]){x.fillStyle=dk;R(x,a-6,-330,12,330);R(x,a-52,-372,104,56);x.fillStyle='#fffbe0';for(let i=0;i<8;i++)O(x,a-39+i%4*26,-357+(i>>2)*26,9);x.save();x.globalAlpha=.13;x.fillStyle='#fffbe0';P(x,[a-50,-345],[a+50,-345],[a*.35+190,-10],[a*.35-190,-10]);x.restore()}
+  x.fillStyle='#14614a';x.beginPath();x.ellipse(0,0,330,34,0,Math.PI,0);x.fill()},
+ tv(x,t){x.fillStyle=dk;R(x,-210,-20,420,20);R(x,-170,-60,24,60);R(x,146,-60,24,60);x.lineWidth=10;x.strokeStyle=dk;x.beginPath();x.moveTo(-20,-320);x.lineTo(-110,-420);x.moveTo(20,-320);x.lineTo(120,-430);x.stroke();x.fillStyle='#6b3b22';R(x,-220,-325,440,275);x.fillStyle='#101010';R(x,-196,-302,310,228);const c=['#e8e8e8','#e8d84a','#48c9c9','#4fc05a','#c653b8','#d8433f','#3f56c6'];c.forEach((q,i)=>{x.fillStyle=q;R(x,-186+i*41.5,-292,42,208)});x.fillStyle='rgba(255,255,255,'+(.08+.07*Math.sin(t*9))+')';R(x,-186,-292,290,208);x.fillStyle=lit;O(x,166,-260,22);O(x,166,-195,22);x.fillStyle=dk;for(let i=0;i<5;i++)R(x,140,-150+i*15,54,6)},
+ tower(x,t){x.strokeStyle=dk;x.lineWidth=12;x.beginPath();x.moveTo(-95,0);x.lineTo(-14,-440);x.moveTo(95,0);x.lineTo(14,-440);x.stroke();x.lineWidth=7;x.beginPath();for(let i=0;i<8;i++){const w=95-i*10.1,v=95-(i+1)*10.1;x.moveTo(-w,-i*55);x.lineTo(v,-i*55-55);x.moveTo(w,-i*55);x.lineTo(-v,-i*55-55)}x.stroke();x.fillStyle=dk;R(x,-56,-430,22,70);R(x,34,-430,22,70);x.fillStyle=red;O(x,0,-458,13);x.lineWidth=9;for(let i=0;i<3;i++){const k=(t*.7+i/3)%1;x.strokeStyle=`rgba(255,217,138,${1-k})`;for(const s of[0,Math.PI]){x.beginPath();x.arc(0,-440,60+k*190,s-.55,s+.55);x.stroke()}}},
+ net(x,t){PIC.tv(x,t);x.fillStyle='#0b2f3a';R(x,-186,-292,290,208);x.fillStyle='#7ff0c8';for(let i=0;i<6;i++)R(x,-168,-272+i*32,cl(t*1.2-i*.35)*(120+rnd(i)*130),12)},
+ cup(x,t){x.save();x.globalAlpha=.16;x.translate(0,-230);x.rotate(t*.25);x.fillStyle=lit;for(let i=0;i<12;i++){x.rotate(Math.PI/6);P(x,[0,0],[-46,-430],[46,-430])}x.restore();x.fillStyle=dk;R(x,-105,-46,210,46);R(x,-75,-78,150,34);x.strokeStyle='#e0a030';x.lineWidth=22;for(const s of[-1,1]){x.beginPath();x.ellipse(s*112,-300,56,62,0,0,7);x.stroke()}x.fillStyle='#ffcf57';x.beginPath();x.moveTo(-125,-385);x.lineTo(125,-385);x.quadraticCurveTo(120,-190,24,-165);x.lineTo(24,-78);x.lineTo(-24,-78);x.lineTo(-24,-165);x.quadraticCurveTo(-120,-190,-125,-385);x.fill();x.fillStyle='#e0a030';x.beginPath();x.moveTo(50,-385);x.lineTo(125,-385);x.quadraticCurveTo(120,-190,24,-165);x.lineTo(24,-78);x.lineTo(4,-78);x.lineTo(4,-165);x.quadraticCurveTo(60,-220,50,-385);x.fill();x.fillStyle=red;x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,z=i%2?21:50;x.lineTo(-16+Math.cos(a)*z,-285+Math.sin(a)*z)}x.closePath();x.fill()},
+ span(x,truss){x.fillStyle=dk;R(x,-900,-150,1800,26);for(let i=-4;i<=4;i++){P(x,[i*210-20,-128],[i*210+20,-128],[i*210+30,60],[i*210-30,60])}if(truss){R(x,-900,-232,1800,16);x.strokeStyle=dk;x.lineWidth=11;x.beginPath();for(let i=-9;i<9;i++){x.moveTo(i*105,-140);x.lineTo(i*105+52,-226);x.lineTo(i*105+105,-140)}x.stroke()}},
+ jamuna(x,t){PIC.span(x,0);x.fillStyle=dk;for(let i=-8;i<9;i++)R(x,i*105,-235,6,90);x.fillStyle=lit;for(let i=-8;i<9;i++)O(x,i*105+3,-238,9);x.fillStyle=red;const a=-500+t*190;R(x,a,-196,120,46);x.fillStyle=lit;for(let i=0;i<4;i++)R(x,a+12+i*27,-186,18,15);x.fillStyle='#000';O(x,a+26,-150,11);O(x,a+94,-150,11)},
+ padma(x,t){PIC.span(x,1);x.fillStyle=lit;for(let i=-8;i<9;i++)O(x,i*105,-250,8);for(let i=0;i<4;i++){const a=((t*170+i*260)%1300)-650;x.fillStyle=[red,'#fff','#2aa57a','#ffcf57'][i];R(x,a,-266,74,32)}},
+ metro(x,t){x.fillStyle=dk;R(x,-900,-190,1800,30);for(let i=-3;i<=3;i++){R(x,i*260-24,-160,48,160);P(x,[i*260-70,-165],[i*260+70,-165],[i*260+24,-110],[i*260-24,-110])}const a=700-out(t/2.4)*900;for(let i=0;i<4;i++){const b=a+i*232;x.fillStyle='#e9f1ee';R(x,b,-292,224,98);x.fillStyle='#0b7a55';R(x,b,-222,224,14);x.fillStyle=red;R(x,b,-206,224,8);x.fillStyle='#17343c';for(let j=0;j<4;j++)R(x,b+14+j*52,-274,40,40)}x.fillStyle='#e9f1ee';P(x,[a,-292],[a,-194],[a-46,-194],[a-34,-262])},
+ minar(x,t){x.fillStyle=red;O(x,0,-215,120);x.strokeStyle='#f7f0df';x.lineWidth=20;const c=(a,h,w)=>{x.beginPath();x.moveTo(a-w,-40);x.lineTo(a-w,-h);x.lineTo(a+w,-h);x.lineTo(a+w,-40);x.moveTo(a,-40);x.lineTo(a,-h);x.stroke()};c(-250,200,38);c(-145,270,42);c(145,270,42);c(250,200,38);x.beginPath();x.moveTo(-66,-40);x.lineTo(-66,-270);x.lineTo(-52,-370);x.lineTo(52,-370);x.lineTo(66,-270);x.lineTo(66,-40);x.moveTo(-22,-40);x.lineTo(-22,-365);x.moveTo(22,-40);x.lineTo(22,-365);x.stroke();x.fillStyle=dk;R(x,-340,-40,680,40)},
+ soudho(x,t){x.fillStyle=red;O(x,0,-250,150);x.fillStyle='#0a1a1c';[[330,150],[270,215],[205,285],[145,360],[85,440],[30,520]].forEach(([w,h],i)=>{x.fillStyle=mix('#0a1a1c','#3a5a54',i/7);P(x,[-w,0],[0,-h],[w,0])});x.fillStyle='#0a1a1c';P(x,[-14,0],[0,-515],[14,0])},
+ medal(x,t){x.fillStyle=red;P(x,[-120,-470],[-40,-470],[40,-250],[-30,-250]);x.fillStyle='#0b7a55';P(x,[120,-470],[40,-470],[-40,-250],[30,-250]);x.fillStyle='#e0a030';O(x,0,-150,140);x.fillStyle='#ffcf57';O(x,-8,-156,118);x.fillStyle='#b87a1c';x.beginPath();x.ellipse(0,-160,52,24,-.3,0,7);x.fill();P(x,[36,-178],[92,-206],[60,-160]);P(x,[-40,-150],[-96,-120],[-80,-168]);P(x,[-14,-168],[30,-240],[26,-160])},
+ cash(x,t){x.fillStyle=dk;x.beginPath();x.roundRect(-115,-430,230,420,30);x.fill();x.fillStyle='#fff';R(x,-97,-396,194,340);x.fillStyle='#d9126a';R(x,-97,-396,194,92);x.fillStyle='#17343c';for(let i=0;i<9;i++)O(x,-52+i%3*52,-250+(i/3|0)*56,15);x.fillStyle='#ffcf57';for(let i=0;i<5;i++){const k=(t*.45+i*.2)%1;x.globalAlpha=1-k;O(x,150+k*200,-250-Math.sin(k*3)*140+i*14,26)}x.globalAlpha=1},
+ rocket(x,t){const k=out(t/3.5),y=-40-k*95;x.fillStyle=dk;R(x,-190,-300,20,300);R(x,-190,-300,90,12);for(let i=0;i<9;i++){x.fillStyle=`rgba(255,240,210,${.32-i*.025})`;O(x,(rnd(i)-.5)*(90+i*55),-10-i*5,50+rnd(i+9)*40)}x.fillStyle='#ffb03a';P(x,[-24,y],[24,y],[0,y+170+Math.sin(t*40)*30]);x.fillStyle='#fff';P(x,[-15,y],[15,y],[0,y+90]);x.fillStyle='#f3f4ef';R(x,-30,y-250,60,252);P(x,[-30,y-248],[30,y-248],[0,y-335]);x.fillStyle='#0b6a4c';R(x,-30,y-190,60,56);x.fillStyle=red;O(x,-3,y-162,17);x.fillStyle=dk;P(x,[-30,y-60],[-62,y],[-30,y]);P(x,[30,y-60],[62,y],[30,y])},
+ school(x){x.fillStyle=dk;R(x,-330,-190,660,190);P(x,[-365,-190],[0,-300],[365,-190]);x.fillStyle='#3b5560';for(let i=0;i<7;i++)if(i!==3)R(x,-300+i*90,-140,56,64);x.fillStyle='#5d2f2a';R(x,-42,-130,84,130);x.strokeStyle='#c9a24a';x.lineWidth=7;x.strokeRect(-14,-80,28,24);x.fillStyle='#ffcf57';R(x,-20,-66,40,30);x.fillStyle=dk;R(x,250,-420,9,260)},
+ song(x,t){for(let i=0;i<13;i++){const h=60+Math.abs(Math.sin(t*3.4+i*1.7))*190;x.fillStyle=i%3?lit:red;R(x,-300+i*47,-h,30,h)}x.save();x.translate(0,-190);x.rotate(-.42);x.fillStyle='#a8492a';O(x,0,90,88);O(x,0,-20,64);x.fillStyle=dk;O(x,0,40,26);R(x,-11,-250,22,300);R(x,-24,-292,48,52);x.restore()},
+ dark(x,t){for(let i=0;i<13;i++){const h=110+rnd(i+3)*230;x.fillStyle='#07131c';R(x,-440+i*68,-h,62,h)}x.fillStyle='#04090f';x.beginPath();x.roundRect(-85,-350,170,320,24);x.fill();x.fillStyle='#143040';R(x,-70,-322,140,250);x.strokeStyle='#d8e4e4';x.lineWidth=12;x.lineCap='round';for(const r of[26,52,78]){x.beginPath();x.arc(0,-168,r,-2.3,-.84);x.stroke()}x.strokeStyle=red;x.beginPath();x.moveTo(-50,-255);x.lineTo(50,-130);x.stroke();x.lineCap='butt'}
+};
+function cover(x,i,X0,Y0,W,H0,z=1){const w=i.naturalWidth,h=i.naturalHeight,k=Math.max(W/w,H0/h)*z,sw=W/k,sh=H0/k;x.drawImage(i,(w-sw)/2,(h-sh)*(h>w?.18:.5),sw,sh,X0,Y0,W,H0)}
+function print(x,p,t){ // the real photo, as a print standing on the far bank
+ const W=800,h=404;x.save();x.translate(0,-207);x.rotate(-.018);x.fillStyle='rgba(0,0,0,.35)';R(x,-W/2-10,-h/2-12,W+44,h+92);x.fillStyle='#fbf7ea';R(x,-W/2-22,-h/2-22,W+44,h+92);cover(x,p.el,-W/2,-h/2,W,h,1+Math.min(t,5)*.014);
+ x.fillStyle='#17241f';x.textBaseline='alphabetic';x.textAlign='left';if(p.cap){x.font=`600 30px ${FN}`;let c=p.cap;while(x.measureText(c).width>430)c=c.slice(0,-2);x.fillText(c===p.cap?c:c+'…',-W/2,h/2+45)}x.textAlign='right';x.font=`400 21px ${FN}`;let c='ছবি: '+p.by;while(x.measureText(c).width>350)c=c.slice(0,-2);x.fillText(c,W/2,h/2+43);x.restore()}
+function person(x,a,t){ // the viewer, growing up scene by scene
+ const h=a<1?74:a<18?84+a*5.4:182,s=h/182,k=a>=60;x.save();x.scale(s,s);x.fillStyle='#17343c';R(x,-26,-86,22,86);R(x,5,-86,22,86);x.fillStyle=red;x.beginPath();x.roundRect(-36,-150,73,86,18);x.fill();x.fillStyle='#c98a5b';const r=a<18?30-a*.35:23;O(x,0,-150-r*.9,r);x.fillStyle=k?'#dfe5e2':'#120c0a';x.beginPath();x.arc(0,-153-r*.95,r+2,Math.PI*.95,Math.PI*2.05);x.fill();x.strokeStyle='#c98a5b';x.lineWidth=13;x.lineCap='round';x.beginPath();x.moveTo(30,-134);x.lineTo(64,-166-Math.sin(t*2)*6);x.stroke();x.restore();
+ if(a<13){const kx=190+Math.sin(t*.9)*36,ky=-430+Math.cos(t*1.3)*26;x.strokeStyle='rgba(255,248,234,.75)';x.lineWidth=2.5;x.beginPath();x.moveTo(64*s,-166*s);x.quadraticCurveTo(120,-190,kx,ky+40);x.stroke();x.fillStyle=lit;P(x,[kx,ky-52],[kx+42,ky],[kx,ky+52],[kx-42,ky]);x.fillStyle=red;P(x,[kx,ky-52],[kx+42,ky],[kx,ky]);P(x,[kx,ky+52],[kx-42,ky],[kx,ky])}}
+function boat(x,a,t){x.save();x.translate(540,1590+Math.sin(t*1.5)*7);x.rotate(Math.sin(t*1.1)*.012);
+ x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(0,62,350,20,0,0,7);x.fill();
+ x.save();x.translate(120,-14);person(x,a,t);x.restore();
+ x.fillStyle='#0c1514';R(x,-262,-112,20,84);x.beginPath();x.roundRect(-282,-172,58,78,14);x.fill();O(x,-253,-190,20);P(x,[-296,-196],[-210,-196],[-253,-236]);x.strokeStyle='#0c1514';x.lineWidth=9;x.beginPath();x.moveTo(-236,-150);x.lineTo(-330+Math.sin(t*2)*24,96);x.stroke();
+ x.fillStyle='#8a5a2c';x.beginPath();x.moveTo(-190,-22);x.quadraticCurveTo(-90,-180,10,-22);x.fill();x.strokeStyle='#5d3a1a';x.lineWidth=5;for(let i=0;i<5;i++){x.beginPath();x.moveTo(-160+i*36,-24);x.quadraticCurveTo(-90+(i-2)*22,-150,-90+(i-2)*12,-100);x.stroke()}
+ x.fillStyle='#1b0f0b';x.beginPath();x.moveTo(-372,-86);x.quadraticCurveTo(-250,-14,0,-16);x.quadraticCurveTo(250,-14,378,-104);x.quadraticCurveTo(290,66,0,68);x.quadraticCurveTo(-290,66,-372,-86);x.fill();x.strokeStyle=red;x.lineWidth=8;x.beginPath();x.moveTo(-346,-62);x.quadraticCurveTo(-230,6,0,6);x.quadraticCurveTo(240,6,350,-74);x.stroke();x.restore()}
+function world(x,g,q,nx,k){ // k: 0 = this scene, 1 = the next one
+ const c=[0,1,2].map(i=>mix(SKY[q.sky][i],SKY[nx.sky][i],k)),far=c[1];let v=x.createLinearGradient(0,0,0,H);v.addColorStop(0,c[0]);v.addColorStop(.52,c[1]);v.addColorStop(1,c[2]);x.fillStyle=v;R(x,0,0,1080,H);
+ const nt=(q.sky==='night'?1-k:0)+(nx.sky==='night'?k:0),rn=(q.sky==='rain'?1-k:0)+(nx.sky==='rain'?k:0);
+ if(nt>0){x.fillStyle='#fff';for(let i=0;i<70;i++){x.globalAlpha=nt*(.3+.6*Math.abs(Math.sin(g+i)));O(x,rnd(i)*1080,rnd(i+80)*1050,1.5+rnd(i+7)*2.5)}x.globalAlpha=nt;x.fillStyle='#f6efd2';O(x,880,1010,50);x.globalAlpha=1}
+ else if(!rn){x.save();x.globalAlpha=.9;x.fillStyle='#fff1c4';const s=x.createRadialGradient(820,1110,10,820,1110,250);s.addColorStop(0,'rgba(255,241,196,.95)');s.addColorStop(.25,'rgba(255,226,160,.45)');s.addColorStop(1,'rgba(255,220,150,0)');x.fillStyle=s;R(x,560,850,520,H-850);x.restore()}
+ // far bank: trees, homes, and a city that rises with the years
+ const yr=(q.e?.y||B.y)+(((nx.e?.y||2026)-(q.e?.y||B.y))*k),city=cl((yr-1978)/45);
+ x.fillStyle=mix(SKY[q.sky][1],'#0a1a1c',.45);x.globalAlpha=.75;for(let i=0;i<34;i++){const a=((i*64-g*22)%2176+2176)%2176-160,h=(40+rnd(i+40)*230)*city;R(x,a,H-46-h,50,h+46)}x.globalAlpha=1;
+ x.fillStyle='#0d2a26';for(let i=0;i<30;i++){const a=((i*92-g*48)%2760+2760)%2760-250,r=44+rnd(i)*42;if(i%5===2){x.save();x.translate(a,H);x.rotate((rnd(i)-.5)*.22);R(x,-6,-210,12,210);for(let j=0;j<7;j++){x.save();x.translate(0,-208);x.rotate(-1.9+j*.63+Math.sin(g+i)*.04);x.beginPath();x.ellipse(0,-46,11,56,0,0,7);x.fill();x.restore()}x.restore()}else if(i%6===4){R(x,a-44,H-62,88,62);P(x,[a-66,H-58],[a,H-116],[a+66,H-58]);x.fillStyle=lit;R(x,a-12,H-44,22,24);x.fillStyle='#0d2a26'}else{O(x,a,H-r*.55,r);O(x,a+r*.8,H-r*.35,r*.7)}}
+ R(x,0,H-16,1080,18);
+ v=x.createLinearGradient(0,H,0,1920);v.addColorStop(0,mix(SKY[q.sky][2],SKY[nx.sky][2],k));v.addColorStop(.3,far);v.addColorStop(1,c[0]);x.fillStyle=v;R(x,0,H,1080,630);x.fillStyle='rgba(6,20,22,.3)';R(x,0,H,1080,630);
+ return{nt,rn}}
+function water(x,g){x.fillStyle='rgba(255,240,205,.32)';for(let i=0;i<34;i++){const y=H+22+(i/34)**1.5*580,w=40+rnd(i)*170*(y-H)/360,a=((rnd(i+5)*1500-g*(30+(y-H)*.28))%1500+1500)%1500-200;R(x,a,y,w,2+(y-H)/170)}}
+function lines(x,q,t){
+ const o=ease(t/.4)*(1-ease((t-q.d+.34)/.34));x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff8ea';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18;const A=(d,f)=>{x.globalAlpha=o*ease((t-d)/.35);f()};
+ if(q.k==='in'){A(0,()=>T(x,N(B.d)+' '+(G?ME:MB)[B.m-1],330,150));A(.4,()=>T(x,B.n?B.n+L(' এর জন্মদিন',' er jonmodin'):L('আমার জন্মদিন','Amar jonmodin'),480,100));A(1,()=>T(x,L('প্রতি বছর এই দিনে পৃথিবীতে কী হলো?','Proti bochor ei dine prithibi te ki holo?'),600,54,600))}
+ if(q.k==='ev'){A(0,()=>T(x,N(q.e.y)+', '+wd(q.e.y),165,56,600));x.globalAlpha=o;const s=1+.16*(1-out(t/.45));x.save();x.translate(540,400);x.scale(s,s);
+  if(q.age){const n=N(q.age),u=L('বছর','bochor');x.font=`800 270px ${FN}`;const w=x.measureText(n).width;x.font=`600 72px ${FN}`;const z=-(w+x.measureText(u).width+24)/2;x.textAlign='left';x.fillText(u,z+w+24,0);x.font=`800 270px ${FN}`;x.fillText(n,z,0)}else T(x,L('জন্ম','Jonmo'),-10,210,800,900,0);x.restore();
+  A(.3,()=>{let z=58,l;do{x.font=`600 ${z}px ${FN}`;l=[''];for(const w of q.t.split(' ')){const c=l.at(-1),n=c?c+' '+w:w;if(c&&x.measureText(n).width>930)l.push(w);else l[l.length-1]=n}z-=3}while(l.length>5&&z>38);l.forEach((v,i)=>x.fillText(v,540,530+i*(z+3)*1.24))});
+  if(q.n>0)A(1.2,()=>T(x,L('ওই দিন আরও ','Oi din aro ')+N(q.n)+L('টা খবর ছিল',' ta khobor chilo'),1810,46,600))}
+ x.shadowBlur=0;x.globalAlpha=1}
+function poster(x,t){const o=ease(t/.5);x.fillStyle='rgba(4,33,26,'+.88*o+')';R(x,0,0,1080,1920);x.textBaseline='alphabetic';x.fillStyle='#fff8ea';x.globalAlpha=o;x.textAlign='center';
+ T(x,B.n?B.n+L(' এর জন্মদিনে পৃথিবী',' er jonmodine prithibi'):L('আমার জন্মদিনে পৃথিবী','Amar jonmodine prithibi'),190,88);T(x,N(B.d)+' '+(G?ME:MB)[B.m-1]+' '+N(B.y)+L(' থেকে ',' theke ')+comma(lived())+L(' দিন',' din'),280,54,600);
+ let a=Film.sc.filter(q=>q.k==='ev');if(a.length>8){const f=a[0],k=[f];for(const q of a.slice(1).sort((p,q)=>Y[q.e.y][Pick[q.e.y]].s-Y[p.e.y][Pick[p.e.y]].s))if(k.length<8)k.push(q);a=k.sort((p,q)=>p.age-q.age)}
+ const n=a.length,st=Math.min(172,1370/Math.max(1,n)),y0=400;x.fillStyle=red;x.globalAlpha=o;R(x,236,y0-34,8,Math.max(0,st*(n-1))*ease((t-.3)/1.1));
+ a.forEach((q,i)=>{const y=y0+i*st,k=ease((t-.35-i*.12)/.35);x.globalAlpha=k;x.fillStyle=red;O(x,240,y-34,14);x.fillStyle='#fff8ea';x.textAlign='right';T(x,q.age?N(q.age):L('জন্ম','Jonmo'),y,q.age?84:52,800,176,206);x.textAlign='left';T(x,N(q.e.y),y-34,46,800,700,286);x.font=`600 37px ${FN}`;const l=[''];for(const w of q.t.split(' ')){const c=l.at(-1),m=c?c+' '+w:w;if(c&&x.measureText(m).width>(q.ph?570:740))l.push(w);else l[l.length-1]=m}if(l.length>2){l.length=2;l[1]=l[1].replace(/[….,]*$/,'')+'…'}x.globalAlpha=k*.92;l.forEach((v,j)=>x.fillText(v,286,y+12+j*44));if(q.ph){x.globalAlpha=k;x.fillStyle='#fbf7ea';R(x,884,y-76,146,136);cover(x,q.ph.el,890,y-70,134,124)}});
+ x.globalAlpha=ease((t-1.5)/.5);x.textAlign='center';x.fillStyle='#fff8ea';T(x,L('তোমার জন্মদিনে কী হয়েছিল?','Tomar jonmodine ki hoyechilo?'),SITE?1760:1800,60);if(SITE){x.fillStyle='#ffd98a';T(x,SITE,1828,48,600)}x.fillStyle='#fff8ea';T(x,'তথ্য ও ছবি: উইকিপিডিয়া (CC BY-SA)',1884,30,400);x.globalAlpha=1}
+function draw(x,t){t=Math.min(t,Film.dur-.001);let i=Film.sc.findIndex(q=>t<q.s+q.d);if(i<0)i=Film.sc.length-1;const q=Film.sc[i],nx=Film.sc[i+1]||q,u=t-q.s,k=ease((u-q.d+.7)/.7),w=world(x,t,q,nx,nx===q?0:k);
+ if(q.pic){const inn=out(u/.85),off=ease((u-q.d+.5)/.5);x.save();x.translate(540+(1-inn)*1150-off*1350,H);q.ph?print(x,q.ph,u):PIC[q.pic](x,Math.max(0,u-.3),q);x.restore()}
+ water(x,t);const pa=Film.sc[i-1]?.a??0,a=pa+(q.a-pa)*ease(u/.8);boat(x,a,t);
+ if(w.rn){x.strokeStyle=`rgba(220,235,235,${.3*w.rn})`;x.lineWidth=3;x.beginPath();for(let j=0;j<90;j++){const px=(rnd(j)*1200+t*-240)%1200,py=(rnd(j+50)*1920+t*1500)%1920;x.moveTo((px+1200)%1200,py);x.lineTo((px+1200)%1200-9,py+52)}x.stroke()}
+ if(q.k==='end')poster(x,u);else lines(x,q,u)}
+
+/* ---------- music made here: soft pad, flute-like tune, hand drum ---------- */
+let Beat=null;
+async function beat(){if(Beat)return Beat;const S=48000,o=new OfflineAudioContext(2,Math.ceil(Film.dur*S),S),m=o.createGain();m.gain.setValueAtTime(.0001,0);m.gain.linearRampToValueAtTime(.62,1);m.gain.setValueAtTime(.62,Film.dur-1.4);m.gain.linearRampToValueAtTime(.0001,Film.dur-.05);m.connect(o.destination);
+ const dl=o.createDelay(1),fb=o.createGain();dl.delayTime.value=.33;fb.gain.value=.34;dl.connect(fb).connect(dl);dl.connect(m);
+ const v=(t,f,d,g,ty,at,fx)=>{const a=o.createOscillator(),e=o.createGain();a.type=ty;a.frequency.value=f;e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+at);e.gain.exponentialRampToValueAtTime(.0008,t+d);a.connect(e);e.connect(m);if(fx){e.connect(dl);const l=o.createOscillator(),lg=o.createGain();l.frequency.value=5.2;lg.gain.value=f*.007;l.connect(lg).connect(a.frequency);l.start(t);l.stop(t+d)}a.start(t);a.stop(t+d)};
+ const D=293.66,h=s=>D*2**(s/12),ch=[[-12,-5,4],[-10,-3,5],[-15,-8,0],[-5,2,7]],tn=[4,7,9,12,9,7,4,2,0,2,4,7,4,2,0,-3],b=.65;
+ for(let i=0,t=.2;t<Film.dur-1;i++,t=.2+i*b){if(i%4===0)for(const s of ch[(i/4|0)%4])v(t,h(s),b*4.3,.085,'triangle',.5);if(i%8!==7)v(t+(i%3===1?b/2:0),h(tn[i%16]),b*1.5,.15,'sine',.07,1);
+  if(i>3){v(t,i%4?120:78,.28,.42,'sine',.004);v(t+b*.5,190,.13,.16,'sine',.003);if(i%2)v(t+b*.75,240,.1,.12,'sine',.003)}}
+ for(const q of Film.sc)if(q.k==='ev')for(const s of[0,7,12])v(q.s+.25,h(s+12),1.5,.07,'sine',.01,1);
+ return Beat=await o.startRendering()}
+
+/* ---------- preview ---------- */
+const X=$('cv').getContext('2d');let now=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,was=0,busy=false,ac,src;
+const hush=()=>{try{src?.stop()}catch{}src=null;$('snd').textContent='শব্দসহ দেখো'},lab=()=>$('play').textContent=playing?'থামাও':'চালাও',paint=()=>{draw(X,now);$('seek').value=now/Film.dur*1000};
+(function tick(t){const d=Math.min(.1,((t||0)-was)/1000);was=t||0;if(!busy&&playing&&Film.sc.length&&!$('cv').hidden){now+=d;if(now>=Film.dur){now=0;hush()}paint()}requestAnimationFrame(tick)})();
+$('play').onclick=()=>{playing=!playing;hush();lab()};$('seek').oninput=e=>{hush();playing=false;lab();now=Math.min(Film.dur-.01,e.target.value/1000*Film.dur);draw(X,now)};
+$('snd').onclick=async()=>{if(src){hush();return}ac??=new AudioContext;ac.resume();const b=await beat();src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start();now=0;playing=true;lab();$('snd').textContent='শব্দ বন্ধ'};
+function fresh(t){hush();now=t||0;$('out').hidden=true;$('out').replaceChildren();$('cv').hidden=$('ctl').hidden=$('mk').hidden=false;paint()}
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+function list(){const ys=years();$('sum').textContent=`${bn(ys.length)}টা জন্মদিন।${mine?'':' এটা নমুনা, নিজের তারিখ দিলে সব বছর আসবে।'} টিক দিলে বছরটা ভিডিওতে থাকবে।`;
+ $('ev').replaceChildren(...ys.map(y=>{const v=Y[y],a=y-B.y,c=v[Pick[y]],li=el('li',{className:On.has(y)?'on':''}),d=el('div');li.append(el('div',{className:'a',textContent:a?bn(a):'জন্ম'},el('small',{textContent:a?'বছর':''})),d);d.append(el('h3',{textContent:`${bn(y)}, ${DN[0][new Date(y,B.m-1,B.d).getDay()]}`}));
+  if(!c){d.append(el('p',{textContent:'এই দিনের কোনো ঘটনা উইকিপিডিয়ায় পাওয়া যায়নি।'}));return li}
+  if(!ok(c)){const b=el('button',{type:'button',className:'p',textContent:'বাংলা অনুবাদ আবার চেষ্টা করো'});b.style.fontSize='17px';b.onclick=async()=>{if(busy)return;busy=true;b.textContent='অনুবাদ হচ্ছে';await enrich([c]);busy=false;if(ok(c)){On.add(y);build();list();seekTo(y)}else b.textContent='এখনও হয়নি, একটু পরে আবার চাপ দাও'};d.append(el('p',{textContent:'এই দিনের ঘটনাটার বাংলা অনুবাদ এখন পাওয়া যায়নি।'}),b);return li}
+  d.append(el('p',{textContent:words(c)}));if(c.img?.el)d.append(el('figure',{},el('img',{src:c.img.el.src,crossOrigin:'anonymous',alt:c.img.cap||'ঘটনার ছবি',loading:'lazy'}),el('figcaption',{textContent:(c.img.cap?c.img.cap+'। ':'')+'ছবি: '+c.img.by})));const ck=el('input',{type:'checkbox',checked:On.has(y),id:'y'+y});ck.onchange=()=>{if(busy){ck.checked=!ck.checked;return}if(ck.checked&&On.size>39||!ck.checked&&On.size<2){ck.checked=!ck.checked;return}ck.checked?On.add(y):On.delete(y);li.className=ck.checked?'on':'';build();seekTo(y)};
+  d.append(el('div',{className:'t'},el('label',{},ck,'ভিডিওতে রাখো'),el('a',{href:c.src,target:'_blank',rel:'noopener',textContent:'উইকিপিডিয়া'})));
+  if(v.length>1){const ul=el('ul'),dt=el('details',{},el('summary',{textContent:'ওই দিনের আরও ঘটনা'}),ul);let done=0;dt.ontoggle=async()=>{if(!dt.open||done)return;done=1;const more=v.map((e,i)=>[e,i]).filter(([e,i])=>i!==Pick[y]).slice(0,7);ul.append(el('li',{textContent:'বাংলায় আনা হচ্ছে…'}));await pool(more.map(m=>m[0]),4,toBangla);const got=more.filter(m=>ok(m[0]));
+   ul.replaceChildren(...got.map(([e,i])=>{const b=el('button',{type:'button',textContent:words(e)});b.onclick=async()=>{if(busy)return;busy=true;b.textContent='ছবি খোঁজা হচ্ছে…';await photos([e]).catch(()=>{});busy=false;Pick[y]=i;On.add(y);build();list();seekTo(y);$('y'+y).focus()};return el('li',{},b)}),...(got.length?[]:[el('li',{textContent:'এখন বাংলা অনুবাদ পাওয়া যাচ্ছে না। একটু পরে আবার খোলো।'})]))};d.append(dt)}return li}))}
+function seekTo(y){const q=Film.sc.find(q=>q.k==='ev'&&q.e.y===y);fresh(q?q.s+1.5:0)}
+let mine=false;
+for(let i=1;i<32;i++)$('bd').append(new Option(bn(i),i));MB.forEach((m,i)=>$('bm').append(new Option(m,i+1)));for(let y=new Date().getFullYear()-1;y>1934;y--)$('by').append(new Option(bn(y),y));
+$('bd').value=14;$('bm').value=8;$('by').value=2003;
+$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;const d=+$('bd').value,m=+$('bm').value,y=+$('by').value,c=new Date(Date.UTC(y,m-1,d)),bad=t=>{$('err').textContent=t;$('err').hidden=false};if(c.getUTCDate()!==d)return bad('এই মাসে এত দিন নেই। তারিখটা ঠিক করো।');$('err').hidden=true;
+ busy=true;hush();wake();const g=$('go'),t0=g.textContent;g.disabled=true;const b={d,m,y,n:$('nm').value.trim()};
+ try{const h=await history(b,p=>g.textContent=`আনা হচ্ছে ${bn(p)}%`);if(!Object.values(h).some(v=>v.length))throw Error('empty');B=b;Y=h;mine=true;auto();await settle(years(),p=>g.textContent=`বাংলা ও ছবি আনা হচ্ছে ${bn(Math.round(55+p*45))}%`);build();list();$('what').textContent='তোমার জন্মদিনগুলো';playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;lab();fresh(0);$('st').scrollIntoView({behavior:'smooth',block:'start'})}
+ catch(x){console.warn(x);bad('উইকিপিডিয়া থেকে তথ্য আনা গেল না। ইন্টারনেট আছে কিনা দেখো। পেজটা কোনো অ্যাপ বা প্রিভিউর ভেতরে খোলা থাকলে ব্রাউজারের আলাদা ট্যাবে খোলো, তারপর আবার চাপ দাও।')}
+ busy=false;g.disabled=false;g.textContent=t0};
+
+
+/* ---------- save ---------- */
+const lib=u=>new Promise((y,n)=>{if(window.Mp4Muxer)return y();const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)});
+async function encode(show){if(!window.VideoEncoder)throw Error('none');await lib('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js');
+ const F=30;let cfg;for(const[w,h,c,b]of[[1080,1920,'avc1.640028',4e6],[1080,1920,'avc1.4d0028',4e6],[720,1280,'avc1.42001f',3e6]]){const q={codec:c,width:w,height:h,bitrate:b,framerate:F};if((await VideoEncoder.isConfigSupported(q).catch(()=>({}))).supported){cfg=q;break}}if(!cfg)throw Error('none');
+ const A={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:128000},au=window.AudioEncoder&&(await AudioEncoder.isConfigSupported(A).catch(()=>({}))).supported?await beat().catch(()=>null):null;
+ const mx=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget,fastStart:'in-memory',video:{codec:'avc',width:cfg.width,height:cfg.height},...(au?{audio:{codec:'aac',sampleRate:48000,numberOfChannels:2}}:{})});
+ let bad;const V=new VideoEncoder({output:(c,m)=>mx.addVideoChunk(c,m),error:e=>bad=e});V.configure(cfg);const c=document.createElement('canvas');c.width=cfg.width;c.height=cfg.height;const x=c.getContext('2d');x.scale(cfg.width/1080,cfg.width/1080);const n=Math.ceil(Film.dur*F);
+ for(let i=0;i<n;i++){if(bad)throw bad;draw(x,i/F);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/F),duration:Math.round(1e6/F)});V.encode(f,{keyFrame:i%60===0});f.close();while(V.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(i%6===0){show(i/n);await new Promise(r=>setTimeout(r))}}
+ await V.flush();if(bad)throw bad;
+ if(au){const Z=new AudioEncoder({output:(c,m)=>mx.addAudioChunk(c,m),error:e=>bad=e});Z.configure(A);const a=au.getChannelData(0),b=au.getChannelData(1);for(let i=0;i<a.length;i+=4800){const k=Math.min(4800,a.length-i),d=new Float32Array(k*2);d.set(a.subarray(i,i+k));d.set(b.subarray(i,i+k),k);const q=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});Z.encode(q);q.close()}await Z.flush();if(bad)throw bad}
+ mx.finalize();return new Blob([mx.target.buffer],{type:'video/mp4'})}
+function record(show){return new Promise((y,n)=>{const ty=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder?.isTypeSupported(t));if(!ty||!$('cv').captureStream)return n(Error('none'));const r=new MediaRecorder($('cv').captureStream(30),{mimeType:ty,videoBitsPerSecond:4e6}),d=[];r.ondataavailable=e=>d.push(e.data);r.onstop=()=>y(new Blob(d,{type:ty.split(';')[0]}));r.onerror=n;const s=performance.now();r.start();(function go(){const t=(performance.now()-s)/1000;if(t>=Film.dur)return r.stop();draw(X,t);show(t/Film.dur);requestAnimationFrame(go)})()})}
+const btn=(t,f,p)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(p)b.className='p';return b};
+$('make').onclick=async()=>{if(busy)return;hush();busy=true;const m=$('make'),show=p=>m.textContent=`তৈরি হচ্ছে ${bn(Math.round(p*100))}%`;for(const i of['pick','ctl','f','mk'])$(i).inert=true;show(0);
+ try{await document.fonts.ready;let b;try{b=await encode(show)}catch(e){console.warn(e);b=await record(show)}done(b,'amar-jonmodin.'+(b.type.includes('mp4')?'mp4':'webm'))}catch(e){console.error(e);$('what').textContent='এই ব্রাউজারে ভিডিও বানানো যাচ্ছে না। নতুন ক্রোম বা সাফারিতে খোলো।'}
+ busy=false;m.textContent='ভিডিও বানাও';for(const i of['pick','ctl','f','mk'])$(i).inert=false};
+$('img').onclick=()=>{if(busy)return;hush();const c=document.createElement('canvas');c.width=1080;c.height=1920;draw(c.getContext('2d'),Film.dur-.5);c.toBlob(b=>done(b,'amar-jonmodin.png'),'image/png')};
+async function done(b,name){const pic=name.endsWith('png'),u=URL.createObjectURL(b),v=document.createElement(pic?'img':'video'),o=$('out'),msg=document.createElement('p');v.src=u;if(pic){v.alt='তোমার টাইমলাইনের ছবি';v.style.cssText='width:100%;border-radius:18px;display:block'}else{v.controls=v.playsInline=v.loop=true}
+ msg.setAttribute('role','status');msg.textContent=pic?'ছবি তৈরি।':'ভিডিও তৈরি।';window.last=b;o.replaceChildren(v,msg,btn('ফিরে যাও',()=>fresh(0)));o.hidden=false;$('cv').hidden=$('ctl').hidden=$('mk').hidden=true;
+ const hosted=!!window.claude?.use,file=new File([b],name,{type:b.type});if(!hosted&&navigator.canShare?.({files:[file]}))msg.after(btn('শেয়ার করো',()=>navigator.share({files:[file]}).catch(()=>{}),1));
+ const dl=hosted?await claude.use('downloads'):null;if(o.hidden)return;
+ if(dl)msg.after(btn('সেভ করো',async()=>{try{await dl.save({filename:name,data:b});msg.textContent='সেভ হয়েছে।'}catch(e){msg.textContent=e?.code==='host_unavailable'?'এই অ্যাপে সেভ করা যায় না। ক্রোমে খুলে সেভ করো।':'সেভ হয়নি। আবার চাপ দাও।'}},1));
+ else if(!hosted)msg.after(btn('সেভ করো',()=>{const a=document.createElement('a');a.href=u;a.download=name;a.click()},1));else msg.textContent='তৈরি, কিন্তু এখান থেকে সেভ করা যাচ্ছে না।'}
+
+{const w=wiki('bn','১৪ আগস্ট'),p=y=>wiki('en',`Portal:Current events/${y} August 14`),S={2003:[['উত্তর-পূর্ব মার্কিন যুক্তরাষ্ট্র ও কানাডায় ব্যাপক বিদ্যুৎ বিভ্রাট ঘটে।',42,w],['১২১ ডিগ্রি সেলসিয়াসেও বেঁচে থাকতে পারে এমন এক অণুজীবের খোঁজ পান বিজ্ঞানীরা।',24,p(2003)]],
+2005:[['সাইপ্রাস থেকে প্রাগ যাওয়ার পথে হেলিওস এয়ারওয়েজ ফ্লাইট ৫২২ বিধ্বস্ত হয়, নিহত হন ১২১ জন।',42,w],['কিরগিজস্তানের রাষ্ট্রপতি হিসেবে শপথ নেন কুরমানবেক বাকিয়েভ।',10,p(2005)]],
+2006:[['লেবানন যুদ্ধ: যুদ্ধবিরতি কার্যকর হয়, লেবানন ও ইসরায়েলের শত্রুতার অবসান ঘটে।',60,w]],
+2008:[['বেইজিং অলিম্পিক: ৮০০ মিটার ফ্রিস্টাইলে অলিম্পিক রেকর্ড ভাঙেন রেবেকা অ্যাডলিংটন।',42,w]],
+2012:[['দুই দিন আগে অপহৃত তুর্কি সংসদ সদস্য হুসেইন আয়গুন মুক্তি পান।',10,p(2012)]],
+2015:[['হাভানায় মার্কিন দূতাবাস ৫৪ বছর বন্ধ থাকার পর আবার চালু হয়।',42,w]],
+2018:[['ইতালির জেনোয়ায় পোন্তে মোরান্দি সেতু ধসে ৪৩ জন নিহত হন।',42,w]],
+2021:[['হাইতিতে ৭.২ মাত্রার ভূমিকম্প আঘাত হানে।',42,w]],
+2023:[['ডোনাল্ড ট্রাম্প জর্জিয়ায় ২০২০ সালের নির্বাচনের মামলায় আরও ১৮ জনের সাথে অভিযুক্ত হন।',42,w]],
+2025:[['দুর্নীতির মামলায় গ্রেপ্তার হন পেরুর সাবেক রাষ্ট্রপতি মার্টিন ভিজকাররা।',10,p(2025)]]};
+for(const y in S)Y[y]=S[y].map(a=>item(...a)).sort((a,b)=>b.s-a.s)}
+{const Lk={2003:['Northeast blackout of 2003','New York City','Toronto'],2005:['Helios Airways Flight 522','Larnaca'],2006:['2006 Lebanon War','Beirut'],2008:['Beijing National Aquatics Center','2008 Summer Olympics'],2012:['Grand National Assembly of Turkey','Ankara'],2015:['Embassy of the United States, Havana','Havana'],2018:['Ponte Morandi collapse','Genoa'],2021:['2021 Haiti earthquake'],2023:['Georgia State Capitol','Atlanta'],2025:['Lima']};for(const y in Lk)Y[y][0].l=Lk[y].map(t=>({lang:'en',t}))}
+auto();build();list();lab();paint();photos(years().map(y=>Y[y][0])).then(()=>{if(!mine&&!busy){const t=now;build();list();now=Math.min(t,Film.dur-.01);paint()}}).catch(()=>{});
+Promise.all([400,600,800].map(w=>document.fonts.load(w+' 60px "Anek Bangla"','আমার 12 é'))).then(paint).catch(()=>{});
+window.abt={draw,Pick,history,clean,newsPage,dated,monthPage,dayPage,get Y(){return Y},get Film(){return Film}};
+}
+</script></body></html>

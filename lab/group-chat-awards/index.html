@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Group Chat Awards</title>
+<meta name="claude:search" content="Turns an exported WhatsApp group chat into a vertical awards video with funny Banglish or Bangla titles. A person adds the chat file, picks awards, edits names and saves an MP4. Everything runs in the browser. Bright rickshaw-paint look in pink, yellow and turquoise. Similar to a yearly wrapped video or a chat analyzer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Group Chat Awards">
+<meta property="og:description" content="Turn your WhatsApp group into an awards show video. Your chat never leaves your phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@500;700&display=swap">
+<style>
+/* Rickshaw paint: hot pink ground, yellow and turquoise panels, Galada lettering. One palette in both themes. */
+:root{color-scheme:light;--pink:#d4145f;--yel:#ffd21f;--teal:#00716d;--ink:#2a0a1c;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--pink);color:var(--w);font:500 17px/1.5 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Galada,"Hind Siliguri",cursive;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,46px)}p{margin:0;max-width:62ch}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+button,.btn{font:700 17px/1.2 "Hind Siliguri",system-ui,sans-serif;min-height:48px;padding:12px 22px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+input,select{font:500 16px/1.3 "Hind Siliguri",system-ui,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(24px,5vw,72px);align-items:center}
+h1{font-size:clamp(40px,6.4vw,68px)}#hero .txt{display:grid;gap:18px;justify-items:start}
+#drop{width:100%;max-width:480px;background:var(--yel);color:var(--ink);border-radius:20px;padding:22px;display:grid;gap:12px}
+#drop.over{box-shadow:0 0 0 5px #fff}#drop p{font-size:16px}
+#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+#file:focus-visible+label{outline:3px solid var(--ink);outline-offset:3px}
+label.btn{display:block;text-align:center;font-size:19px;padding:16px}
+#err{background:#fff;color:#9b0b2c;border-radius:10px;padding:10px 14px;font-weight:700}
+#hero a{color:inherit;font-weight:700}
+#stage{display:grid;gap:12px}
+#cv,#out video{display:block;width:100%;aspect-ratio:9/16;border-radius:26px;border:7px solid var(--ink);background:var(--ink)}
+.row{display:flex;gap:12px;align-items:center}.row button{flex:none}
+#seek{padding:0;border:0;background:none;accent-color:var(--yel)}
+#make{background:var(--yel);color:var(--ink);font-size:19px;width:100%}#hero :focus-visible{outline-color:#fff}
+#what{font-size:15px;text-align:center;max-width:none}
+#out{display:grid;gap:10px}
+@media(max-width:680px){#hero .in{grid-template-columns:minmax(0,1fr)}#stage{max-width:340px;width:100%;margin:auto}}
+</style>
+<section id="hero" class="band"><div class="in">
+ <div class="txt">
+  <h1>Your WhatsApp group deserves an awards show</h1>
+  <p>Add your group chat export and get a funny awards video, ready for the group, Status, Reels or TikTok.</p>
+  <div id="drop">
+   <div><input type="file" id="file" accept=".txt,.zip,text/plain,application/zip"><label for="file" class="btn">Choose chat file</label></div>
+   <p>The .txt or .zip that WhatsApp gives you. No file yet? <a href="#export">See how to get it</a></p>
+   <p id="err" role="alert" hidden></p>
+  </div>
+  <p><strong>Your chat is never uploaded.</strong> It is read, counted and turned into a video on your own device.</p>
+ </div>
+ <div id="stage">
+  <canvas id="cv" width="1080" height="1920" role="img" aria-label="Preview of the awards video"></canvas>
+  <div class="row" id="ctl"><button id="play">Pause</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in video"></div>
+  <p id="what">Showing a made-up sample group</p>
+  <button id="make">Make my video</button>
+  <div id="out" hidden></div>
+ </div>
+</div></section>
+
+<style>
+#edit{background:var(--yel);color:var(--ink)}#edit .in{display:grid;gap:26px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.opts label,#names label{display:grid;gap:4px;font-weight:700}
+#aw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px}
+#aw button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:#fff;color:var(--ink);padding:10px 14px;font-weight:500;border:3px solid transparent}
+#aw button[aria-pressed=true]{background:var(--ink);color:#fff}
+#aw b{display:block;font-size:18px}#aw small{font-size:15px}#aw canvas{width:52px;height:52px;background:#f3a8c3;border-radius:12px;padding:4px}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+#names small,.hint{font-weight:500;font-size:15px}
+.chk{display:flex!important;align-items:center;gap:10px!important;align-self:end;min-height:44px}.chk input{width:24px;height:24px;min-height:0;accent-color:var(--pink)}
+</style>
+<section id="edit" class="band"><div class="in">
+ <div><h2>Pick the winners' titles</h2><p id="sum"></p></div>
+ <div class="opts">
+  <label>Group name<input id="gname" maxlength="32" autocomplete="off"></label>
+  <label>Period<select id="year"></select></label>
+  <label>Award language<select id="lang"><option value="bl">Banglish</option><option value="bn">বাংলা</option></select></label>
+  <label class="chk"><input type="checkbox" id="hide">Hide names (show initials)</label>
+ </div>
+ <div id="aw"></div>
+ <div style="display:grid;gap:12px"><h2 style="font-size:30px">Fix the names</h2><div id="names"></div>
+ <p class="hint">Numbers that are not saved as contacts show only their last 4 digits until you type a name.</p></div>
+</div></section>
+
+<style>
+#export{background:var(--teal)}#export .in{display:grid;gap:22px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}.tabs button{background:#00524f}.tabs button[aria-selected=true]{background:var(--yel);color:var(--ink)}
+#steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+#steps li{display:grid;gap:10px;align-content:start}
+.ph{background:#fff;color:var(--ink);border-radius:14px;padding:8px;height:176px;overflow:hidden;font-size:16px}
+.ph span{display:block;padding:7px 12px;border-radius:8px}.ph .on{background:var(--yel);font-weight:700}
+</style>
+<section id="export" class="band"><div class="in">
+ <h2>Get your chat file in four taps</h2>
+ <div class="tabs" role="tablist" aria-label="Your phone"><button role="tab" id="tA" aria-selected="true" aria-controls="steps">Android</button><button role="tab" id="tI" aria-selected="false" aria-controls="steps">iPhone</button></div>
+ <ol id="steps"></ol>
+ <p>Menus can look a little different on your phone. If Export chat is blocked, someone has turned on Advanced chat privacy for that group.</p>
+</div></section>
+
+<style>#fair .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px 48px}#fair div div{display:grid;gap:8px;align-content:start}#fair h2{font-size:30px}</style>
+<section id="fair" class="band"><div class="in">
+ <div><h2>Private by design</h2><p>There is no account and no server that receives your chat. Close the tab and it is gone. The page downloads only its fonts and a small video tool.</p></div>
+ <div><h2>Only numbers, no messages</h2><p>The video shows names and counts. It never shows what anyone wrote.</p></div>
+ <div><h2>Tease, don't hurt</h2><p>Names appear in the video. Ask your friends before posting it outside the group, or turn on Hide names.</p></div>
+ <p style="grid-column:1/-1;font-size:15px">Not affiliated with WhatsApp.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const C={pink:'#d4145f',yel:'#ffd21f',teal:'#00716d',ink:'#2a0a1c',w:'#ffffff',org:'#f2571b',blue:'#1b3fa8',lime:'#8ccf3c',skin:'#e9a36b'};
+// Your own web address goes on the video by itself once the page is on your own site.
+const SITE=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0/.test(location.host)?(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,''):'Group Chat Awards';
+
+/* ---------- 1. Read the export ---------- */
+const DIG=s=>s.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[\u202f\u00a0]/g,' ').replace(/[০-৯]/g,c=>c.charCodeAt(0)-0x9e6);
+const D='(\\d{1,4})[/.\\-](\\d{1,2})[/.\\-](\\d{1,4}),? +',TM='(\\d{1,2})[:.](\\d{2})(?:[:.]\\d{2})?';
+const RI=new RegExp('^\\['+D+TM+' *([^\\]\\d]{0,14})\\] ?(.*)$'),RA=new RegExp('^'+D+TM+' *([^\\-\\d]{0,14}?) *[-–] (.*)$');
+const SYS=/["“]| (changed|added|created|removed|joined|left|pinned|turned) /;
+function hour(h,p){
+ if(!p)return h;
+ if(/রাত/.test(p))return h===12?0:h>=6?h+12:h;
+ if(/^p|পি|অপ|দুপু|বিকা|সন্ধ্যা/i.test(p))return h<12?h+12:h;
+ if(/^a|এ|পূর্ব|সকা|ভোর/i.test(p))return h%12;
+ return h}
+function parse(text){
+ const raw=[];let cur=null;
+ for(const l0 of text.split(/\r?\n/)){
+  const l=DIG(l0),m=l.match(RI)||l.match(RA);
+  if(m){cur={d:[+m[1],+m[2],+m[3]],h:hour(+m[4],m[6].trim()),mi:+m[5],r:m[7]};raw.push(cur)}
+  else if(cur)cur.r+='\n'+l}
+ // date order: year first, day first or month first
+ let ord='dmy';
+ if(raw.some(x=>x.d[0]>31))ord='ymd';
+ else if(raw.some(x=>x.d[0]>12))ord='dmy';
+ else if(raw.some(x=>x.d[1]>12))ord='mdy';
+ else{const back=(a,b)=>{let n=0,p=0;for(const x of raw){const v=x.d[2]*400+x.d[a]*32+x.d[b];if(v<p)n++;p=v}return n};if(back(0,1)<back(1,0))ord='mdy'}
+ const out=[];let group='';
+ for(const x of raw){
+  const[a,b,c]=x.d;let[y,m,d]=ord==='ymd'?[a,b,c]:ord==='mdy'?[c,a,b]:[c,b,a];if(y<100)y+=2000;
+  const s=x.r.match(/^([^:\n]{1,60}):(?: ([\s\S]*)|\n([\s\S]*)|)$/);if(!s)continue;
+  const n=s[1].replace(/^~ ?/,'').trim(),b2=(s[2]??s[3]??'').trim();
+  if(SYS.test(s[1]))continue;
+  if(/end-to-end encrypted/.test(b2)){group=n;continue}
+  out.push({n,b:b2,y,t:Date.UTC(y,m-1,d,x.h,x.mi)/6e4,h:x.h,day:y*400+m*32+d})}
+ return{msgs:out.filter(m=>m.n!==group),group}}
+
+async function unzip(f){ // reads only the chat text, even when the zip holds lots of media
+ const tail=new DataView(await f.slice(Math.max(0,f.size-66000)).arrayBuffer());let e=tail.byteLength-22;
+ while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+ const n=tail.getUint16(e+10,true),cs=tail.getUint32(e+12,true),co=tail.getUint32(e+16,true),cd=new DataView(await f.slice(co,co+cs).arrayBuffer());
+ let p=0,best=null;
+ for(let i=0;i<n&&p+46<=cd.byteLength;i++){const nl=cd.getUint16(p+28,true),name=new TextDecoder().decode(new Uint8Array(cd.buffer,p+46,nl)),z=cd.getUint32(p+20,true);
+  if(/\.txt$/i.test(name)&&(!best||/_chat|whatsapp/i.test(name)))best={name,m:cd.getUint16(p+10,true),z,o:cd.getUint32(p+42,true)};
+  p+=46+nl+cd.getUint16(p+30,true)+cd.getUint16(p+32,true)}
+ if(!best)throw 0;
+ const lh=new DataView(await f.slice(best.o,best.o+30).arrayBuffer()),s=best.o+30+lh.getUint16(26,true)+lh.getUint16(28,true),b=f.slice(s,s+best.z);
+ return{name:best.name,text:await(best.m?new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():b.text())}}
+
+/* ---------- 2. Awards. w = winner value, always the real top scorer ---------- */
+const rx={
+ haha:/(ha){2,}|(he){2,}|\blol\b|lmao|rofl|হা+হা|হাহা|😂|🤣/i,
+ media:/omitted$|^<[^<>]{3,60}>$|\(file attached\)|^<attached:/i,del:/^(this message was deleted|you deleted this message|.*বার্তা.*মুছে ফেলা)/i,
+ food:/biri?y?ani|kacchi|kachchi|burger|pizza|\bkhabo\b|khaite|khawa|\bkhide\b|\bcha\b|fuchka|phuchka|treat|বিরিয়ানি|কাচ্চি|খাবো|খাওয়া|ফুচকা|ট্রিট/i,
+ no:/parbo ?na|parbona|\bbusy\b|ashte parb|jabo ?na|pore jabo|onno ?din|পারবো ?না|পারব ?না|যাবো ?না|ব্যস্ত|অন্যদিন/i,
+ cash:/\btaka\b|\btk\b|b[ik]*kash|\bdhar\b|টাকা|বিকাশ|ধার\b/i,
+ q:/[?？]/,emo:/\p{Extended_Pictographic}/gu};
+const A=[
+ {id:'talk',c:'org',min:10,f:s=>s.n,bl:['Kotha Machine','{v} ta message. Mukh betha kore na?'],bn:['কথা মেশিন','{v}টা মেসেজ। মুখ ব্যথা করে না?']},
+ {id:'seen',c:'blue',min:3,hook:9,f:s=>s.end,bl:['Seen Zone King','{v} bar text dilo, 4 ghonta keu reply dey nai'],bn:['সিন জোন কিং','{v} বার টেক্সট দিলো, ৪ ঘণ্টা কেউ রিপ্লাই দেয়নি']},
+ {id:'night',c:'blue',min:5,hook:1,f:s=>s.night,bl:['Raat Jaga Pakhi','Raat 12ta theke 5tar moddhe {v} ta message'],bn:['রাত জাগা পাখি','রাত ১২টা থেকে ৫টার মধ্যে {v}টা মেসেজ']},
+ {id:'ghost',c:'teal',min:1,low:1,f:s=>s.n,bl:['Bhoot of the Group','Shob miliye matro {v} ta message'],bn:['গ্রুপের ভূত','সব মিলিয়ে মাত্র {v}টা মেসেজ']},
+ {id:'haha',c:'yel',min:5,f:s=>s.haha,bl:['Hashi Montri','{v} bar hashlo. Joke ta ki chilo?'],bn:['হাসি মন্ত্রী','{v} বার হাসলো। জোকটা কী ছিল?']},
+ {id:'food',c:'lime',min:3,f:s=>s.food,bl:['Khawa Department','{v} bar khabarer kotha tullo'],bn:['খাওয়া ডিপার্টমেন্ট','{v} বার খাবারের কথা তুললো']},
+ {id:'no',c:'pink',min:3,f:s=>s.no,bl:['Ajke Parbo Na','{v} bar plan e pani dhalse'],bn:['আজকে পারবো না','{v} বার প্ল্যানে পানি ঢেলেছে']},
+ {id:'fast',c:'org',min:10,f:s=>s.fast,bl:['Rocket Reply','{v} bar 1 minute er moddhe reply'],bn:['রকেট রিপ্লাই','{v} বার ১ মিনিটের মধ্যে রিপ্লাই']},
+ {id:'start',c:'yel',min:3,f:s=>s.start,bl:['Adda Starter','{v} bar chup group ke jagaise'],bn:['আড্ডা স্টার্টার','{v} বার চুপ গ্রুপকে জাগিয়েছে']},
+ {id:'one',c:'blue',min:15,pc:1,f:s=>s.txt>=20?s.one/s.txt*100:0,bl:['Hmm Samrat','{v}% message matro ek shobder'],bn:['হুমম সম্রাট','{v}% মেসেজ মাত্র এক শব্দের']},
+ {id:'essay',c:'teal',min:4,f:s=>s.txt>=20?s.words/s.txt:0,bl:['Rochona Lekhok','Proti message e gore {v} ta shobdo'],bn:['রচনা লেখক','প্রতি মেসেজে গড়ে {v}টা শব্দ']},
+ {id:'emo',c:'pink',min:10,f:s=>s.emo,bl:['Emoji Factory','{v} ta emoji. Kotha bolte ki tax lage?'],bn:['ইমোজি ফ্যাক্টরি','{v}টা ইমোজি। কথা বলতে কি ট্যাক্স লাগে?']},
+ {id:'q',c:'lime',min:10,f:s=>s.q,bl:['Question Bank','{v} ta proshno. Viva naki?'],bn:['কোয়েশ্চেন ব্যাংক','{v}টা প্রশ্ন। ভাইভা নাকি?']},
+ {id:'media',c:'teal',min:5,f:s=>s.media,bl:['Media Supplier','{v} ta chobi, video ar sticker'],bn:['মিডিয়া সাপ্লায়ার','{v}টা ছবি, ভিডিও আর স্টিকার']},
+ {id:'del',c:'blue',min:2,f:s=>s.del,bl:['Ki Likhsili Bhai?','{v} ta message delete korse. Amra dekhsi.'],bn:['কী লিখছিলি ভাই?','{v}টা মেসেজ ডিলিট করেছে। আমরা দেখেছি।']},
+ {id:'cash',c:'lime',min:3,f:s=>s.cash,bl:['Taka Minister','{v} bar takar kotha bollo'],bn:['টাকা মিনিস্টার','{v} বার টাকার কথা বললো']}
+];
+function stats(ms){
+ const P={},g=n=>P[n]??={n:0,end:0,night:0,haha:0,food:0,no:0,fast:0,start:0,one:0,txt:0,words:0,emo:0,q:0,media:0,del:0,cash:0};
+ const days=new Set,hrs=Array(24).fill(0);
+ ms.forEach((m,i)=>{const s=g(m.n),p=ms[i-1],x=ms[i+1],b=m.b.replace(/<[^<>]*edited[^<>]*>$/i,'').trim();
+  s.n++;days.add(m.day);hrs[m.h]++;if(m.h<5)s.night++;
+  if(p&&m.t-p.t>=240)s.start++;if(p&&p.n!==m.n&&m.t-p.t<=1)s.fast++;
+  if(x&&x.t-m.t>=240)s.end++;
+  if(rx.del.test(b)){s.del++;return}
+  if(!b||rx.media.test(b)){s.media++;return}
+  const w=b.split(/\s+/).length;s.txt++;s.words+=w;if(w===1)s.one++;
+  for(const k of['haha','food','no','cash','q'])if(rx[k].test(b))s[k]++;
+  s.emo+=(b.match(rx.emo)||[]).length});
+ return{P,n:ms.length,days:days.size,hr:hrs.indexOf(Math.max(...hrs))}}
+function results(S){
+ const names=Object.keys(S.P);
+ return A.map(a=>{const r=names.map(n=>({n,v:a.f(S.P[n])})).sort((x,y)=>a.low?x.v-y.v:y.v-x.v),avg=r.reduce((s,x)=>s+x.v,0)/r.length||1;
+  return{a,r,ok:r[0].v>=a.min&&(!a.low||names.length>2),k:(a.low?1.6:r[0].v/avg)+(a.hook||0)}}).filter(x=>x.ok)}
+function choose(R){ // spread the fun: strongest results first, new winners before repeats
+ const got={},set=new Set,s=[...R].sort((a,b)=>b.k-a.k);
+ for(const cap of[1,2,9])for(const x of s){const w=x.r[0].n;if(set.size<7&&!set.has(x.a.id)&&(got[w]||0)<cap){set.add(x.a.id);got[w]=(got[w]||0)+1}}
+ return set}
+
+/* ---------- 3. A made-up group, read by the same code as a real file ---------- */
+function sample(){
+ let z=7;const r=()=>(z=(z*16807)%2147483647)/2147483647,pk=a=>a[r()*a.length|0],p2=n=>String(n).padStart(2,'0');
+ const W=[['Rafi',30],['Nabila',22],['Tanvir',17],['Mim',14],['Shuvo',11],['Jerin',1]],X={
+ Rafi:['class kokhon?','kal ke ke jabi?','ami ready asi','assignment ta ke korse?','cholo ber hoi aj bikale','bhai link ta de'],
+ Nabila:['hahaha','😂😂😂','hahahaha ki bolish','eita dekhe mori 😂','accha dekhi','lol ar bolish na'],
+ Tanvir:['kacchi khabo','treat de','cha khete jabi?','khide lagse khub','ok','burger khabo aj'],
+ Mim:['ajke parbo na','busy asi re','ami jabo na, onno din','hmm','<Media omitted>','accha'],
+ Shuvo:['ghum ashe na','keu jaga aso?','ok','hmm','hae','game khelbi?'],Jerin:['sorry ekhon dekhlam','congrats sobai ke']};
+ const L=[];let t=Date.UTC(2026,0,2,10);
+ while(t<Date.UTC(2026,11,29)){const d=new Date(t),late=r()<.22;d.setUTCHours(late?r()*4|0:9+(r()*14|0));let k=4+r()*16|0,u=+d;
+  while(k--){let x=r()*95,n;for(const[a,b]of W){n=a;if((x-=b*(late&&a==='Shuvo'?6:1))<0)break}
+   const e=new Date(u);L.push([u,`${p2(e.getUTCDate())}/${p2(e.getUTCMonth()+1)}/${e.getUTCFullYear()}, ${p2(e.getUTCHours())}:${p2(e.getUTCMinutes())} - ${n}: ${r()<.02?'This message was deleted':pk(X[n])}`]);u+=(r()*4|0)*6e4}
+  t+=864e5*(.7+r()*1.2)}
+ return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('\n')}
+
+/* ---------- 4. Pictures, each on a 100 by 100 board ---------- */
+const circ=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`,box=(x,y,w,h,r=4)=>`M${x+r} ${y}h${w-2*r}q${r} 0 ${r} ${r}v${h-2*r}q0 ${r} ${-r} ${r}h${2*r-w}q${-r} 0 ${-r} ${-r}v${2*r-h}q0 ${-r} ${r} ${-r}Z`;
+const bub=(x,y,w,h)=>box(x,y,w,h,9)+`M${x+12} ${y+h-2}l-4 14 18 -12Z`,face=[['yel',circ(50,50,36)],['org','M50 86a36 36 0 0 0 33 -50a40 40 0 0 1 -56 42a36 36 0 0 0 23 8Z']];
+const I={
+ cup:[['org','M26 22h-14v10q0 20 22 22v-7q-14 -3 -14 -17h6ZM74 22h14v10q0 20 -22 22v-7q14 -3 14 -17h-6Z'],['yel','M24 14h52v22q0 28 -21 32v10h12v10H33V78h12V68Q24 64 24 36Z'],['org','M62 14h14v22q0 28 -21 32v10h12v10H52V66q12 -8 10 -52Z'],['pink','M50 24l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1Z'],['ink',box(28,86,44,8,2)]],
+ talk:[['w','M20 42l42 -24v56l-42 -22Z'],['pink',box(10,36,18,22,5)],['ink','M24 58h14l6 26H32Z'],['yel','M62 16q12 0 12 29t-12 31Z'],['ink','M80 26l12 -8 3 5 -12 8ZM82 43h14v6H82ZM80 62l3 -5 12 8 -3 5Z']],
+ seen:[['w',bub(10,16,64,38)],['ink','M20 28h42v5H20ZM20 39h28v5H20Z'],['teal','M44 74l5 -5 10 10 20 -22 5 5 -25 28ZM60 76l5 5 27 -26 -5 -5Z']],
+ night:[['yel','M64 12a40 40 0 1 0 24 60a34 34 0 0 1 -24 -60Z'],['w','M76 20l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3ZM88 46l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z'],['org','M34 48q14 -14 28 0v20q-14 14 -28 0Z'],['w',circ(42,54,7)+circ(56,54,7)],['ink',circ(42,54,3)+circ(56,54,3)+'M46 62h6l-3 5Z']],
+ ghost:[['w','M20 88V46a30 32 0 0 1 60 0v42l-10 -8 -10 8 -10 -8 -10 8 -10 -8Z'],['ink',circ(40,46,5)+circ(60,46,5)+'M42 60q8 -6 16 0q0 10 -8 10t-8 -10Z']],
+ haha:[...face,['ink','M28 48q6 -10 14 0l-3 2q-4 -5 -8 0ZM58 48q6 -10 14 0l-3 2q-4 -5 -8 0ZM30 56h40q-2 22 -20 22t-20 -22Z'],['pink','M38 72q12 -8 24 0q-12 10 -24 0Z'],['w','M34 56h32v6H34Z'],['blue','M22 50q-12 14 -4 18t10 -8ZM78 50q12 14 4 18t-10 -8Z']],
+ food:[['ink','M10 54h80q-2 32 -26 34H36Q12 86 10 54Z'],['yel','M14 54q6 -26 22 -22 14 -18 28 0 18 -4 22 22Z'],['org','M34 46q2 -16 18 -14 12 4 8 14 -12 12 -26 0Z'],['w','M56 32l12 -14 6 5 -11 14ZM69 12a5 5 0 1 1 6 6 5 5 0 1 1 -6 -6Z'],['pink',box(8,52,84,8,4)]],
+ no:[['w',box(16,20,68,66,7)],['ink','M16 27q0 -7 7 -7h54q7 0 7 7v11H16ZM30 12h7v16h-7ZM63 12h7v16h-7Z'],['org','M34 48l6 -6 10 10 10 -10 6 6 -10 10 10 10 -6 6 -10 -10 -10 10 -6 -6 10 -10Z']],
+ fast:[['yel','M34 66l-14 24 24 -12ZM40 72l-6 20 18 -14Z'],['w','M88 12q-34 0 -54 38l16 16q38 -20 38 -54Z'],['pink','M88 12q-10 0 -20 4l16 16q4 -10 4 -20ZM38 44l-20 6 -6 14 22 -8ZM56 62l-6 20 -14 6 8 -22Z'],['blue',circ(62,38,8)]],
+ start:[['pink','M50 8q30 24 26 50 -4 32 -28 32t-26 -26q0 -16 12 -28 2 12 8 14 2 -24 8 -42Z'],['org','M52 36q18 18 14 32 -4 20 -18 20t-16 -18q0 -10 8 -18 2 8 6 8 0 -14 6 -24Z'],['w','M50 62q10 10 6 18 -4 8 -10 6 -8 -4 -4 -14 2 4 4 4 0 -8 4 -14Z']],
+ one:[...face,['ink','M28 44h14v5H28ZM58 44h14v5H58ZM38 66h24v5H38Z']],
+ essay:[['w',box(18,10,54,80,4)],['ink','M26 22h36v4H26ZM26 33h38v4H26ZM26 44h30v4H26ZM26 55h34v4H26ZM26 66h20v4H26Z'],['yel','M84 24l9 9 -36 40 -12 5 3 -13Z'],['ink','M48 65l-3 13 12 -5Z'],['org','M84 24l9 9 -6 7 -9 -9Z']],
+ emo:[...face,['pink','M22 40q0 -10 9 -8 9 -2 9 8 -2 8 -9 13 -7 -5 -9 -13ZM60 40q0 -10 9 -8 9 -2 9 8 -2 8 -9 13 -7 -5 -9 -13Z'],['ink','M32 62h36q-4 16 -18 16t-18 -16Z']],
+ q:[['w',bub(14,12,72,60)],['pink','M36 32q2 -14 15 -14t14 13q0 8 -9 13 -3 2 -3 7h-9q0 -9 7 -14 5 -3 5 -7t-5 -4 -5 6Z'],['pink',circ(48.5,60,5)]],
+ media:[['ink',box(10,26,80,54,9)],['pink','M34 26l6 -10h20l6 10Z'],['w',circ(50,53,20)],['blue',circ(50,53,14)],['w',circ(45,48,4)],['yel',box(74,33,9,7,2)]],
+ del:[['w','M26 32h48l-5 56H31Z'],['pink',box(20,22,60,10,4)+box(40,14,20,9,3)],['ink','M38 42h6l2 36h-6ZM56 42h6l-2 36h-6Z']],
+ cash:[['teal','M8 36l76 -12 6 40 -76 12Z'],['w','M14 41l66 -11 4 29 -66 11Z'],['teal',circ(49,50,10)],['yel',circ(68,72,17)],['org','M68 60a12 12 0 1 0 0 24a12 12 0 1 0 0 -24ZM68 64a8 8 0 1 1 0 16a8 8 0 1 1 0 -16Z']]};
+for(const k in I)I[k]=I[k].map(([c,d])=>[C[c],new Path2D(d)]);
+const pic=(x,k,cx,cy,s)=>{x.save();x.translate(cx-s*50,cy-s*50);x.scale(s,s);for(const[c,p]of I[k]){x.fillStyle=c;x.fill(p,'evenodd')}x.restore()};
+
+/* ---------- 5. The film. draw(x,t) paints any moment, so preview and video match ---------- */
+let St,Res=[],On=new Set,Names={},Src={msgs:[],group:''},Real=false,Film={sc:[],dur:1};
+const cl=v=>Math.max(0,Math.min(1,v)),out=v=>1-(1-cl(v))**3,pop=v=>{v=cl(v);return Math.max(0,1+2.2*(v-1)**3+1.2*(v-1)**2)};
+const num=v=>(v>=10||Number.isInteger(v)?Math.round(v):+v.toFixed(1)).toLocaleString($('lang').value==='bn'?'bn-BD':'en-US');
+const who=n=>{const s=(Names[n]||n).trim();return $('hide').checked?s.split(/\s+/).map(w=>[...w][0]+'.').join(''):s};
+const dark=c=>!['yel','lime'].includes(c);
+function font(x,f,s,max,t){do{x.font=f.replace('#',s)}while(x.measureText(t).width>max&&(s-=4)>28)}
+const GA='400 #px Galada,"Hind Siliguri",cursive',HS='700 #px "Hind Siliguri",sans-serif';
+function text(x,t,y,s,f=GA,max=900){font(x,f,s,max,t);x.fillText(t,540,y)}
+function wrap(x,t,y,s,max=860){x.font=HS.replace('#',s);const L=[];let l='';for(const w of t.split(' ')){if(l&&x.measureText(l+' '+w).width>max){L.push(l);l=w}else l=l?l+' '+w:w}L.push(l);L.forEach((q,i)=>x.fillText(q,540,y+i*s*1.3));return L.length}
+function petals(x,cx,cy,r,n,c,rot){x.fillStyle=c;for(let i=0;i<n;i++){x.save();x.translate(cx,cy);x.rotate(rot+i*Math.PI*2/n);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(r*.34,-r*.35,r*.3,-r*.8,0,-r);x.bezierCurveTo(-r*.3,-r*.8,-r*.34,-r*.35,0,0);x.fill();x.restore()}}
+function ground(x,c){ // rickshaw panel: flat field with a painted scallop border
+ x.fillStyle=C[c];x.fillRect(0,0,1080,1920);const a=c==='yel'?C.pink:C.yel,b=c==='teal'?C.pink:C.teal;
+ for(const[col,r]of[[a,46],[b===C[c]?C.pink:b,24]]){x.fillStyle=col;x.beginPath();
+  for(let i=0;i<=12;i++)for(const y of[0,1920]){x.moveTo(i*90+r,y);x.arc(i*90,y,r,0,7)}
+  for(let i=1;i<21;i++)for(const q of[0,1080]){const y=i*1920/21;x.moveTo(q+r,y);x.arc(q,y,r,0,7)}x.fill()}}
+function flower(x,c,cy,t,r){petals(x,540,cy,r,12,c==='yel'?C.org:C.yel,t*.12);petals(x,540,cy,r*.82,12,c==='pink'||c==='org'?C.teal:C.pink,t*.12+.26);x.fillStyle='#fff3d6';x.beginPath();x.arc(540,cy,r*.6,0,7);x.fill()}
+function ribbon(x,t,y,p,c){font(x,GA,118,740,t);const w=Math.max(460,x.measureText(t).width+130)*p;if(w<8)return;
+ const col=c==='yel'||c==='lime'?C.pink:C.yel,sh=c==='yel'||c==='lime'?'#8f0c40':'#d99a00',L=540-w/2,R=540+w/2;
+ x.fillStyle=sh;for(const[a,s]of[[L,-1],[R,1]]){x.beginPath();x.moveTo(a-s*50,y-58);x.lineTo(a+s*56,y-58);x.lineTo(a+s*22,y+24);x.lineTo(a+s*56,y+106);x.lineTo(a-s*50,y+106);x.fill()}
+ x.fillStyle=col;x.fillRect(L,y-86,w,164);
+ if(p>.7){x.save();x.globalAlpha=cl((p-.7)*4);x.fillStyle=col===C.yel?C.ink:C.w;x.fillText(t,540,y+10);x.restore()}}
+function confetti(x,t){if(t<0||t>2.6)return;const cs=[C.yel,C.w,C.org,C.lime,C.pink];for(let i=0;i<46;i++){const a=(i*2.399)%6.283,v=380+(i*97%520),px=540+Math.cos(a)*v*out(t*1.1)*1.1,py=620+Math.sin(a)*v*out(t*1.1)+t*t*300;x.save();x.globalAlpha=cl((2.6-t)*1.4);x.translate(px,py);x.rotate(t*3+i);x.fillStyle=cs[i%5];x.beginPath();x.ellipse(0,0,20,9,0,0,7);x.fill();x.restore()}}
+const period=()=>$('year').value==='all'?'':$('lang').value==='bn'?(+$('year').value).toLocaleString('bn-BD',{useGrouping:false}):$('year').value;
+const L=(a,b)=>$('lang').value==='bn'?b:a;
+function build(){
+ const sc=[{k:'in',c:'pink',d:3},{k:'num',c:'teal',d:3.2}];let last='teal';
+ for(const r of Res)if(On.has(r.a.id)){let c=r.a.c;if(c===last)c=['org','blue','yel','teal'].find(q=>q!==last);last=c;sc.push({k:'aw',c,d:3.5,r})}
+ sc.push({k:'end',c:last==='pink'?'blue':'pink',d:3.2});let s=0;for(const q of sc){q.s=s;s+=q.d}Film={sc,dur:s}}
+function scene(x,q,t){
+ const g=$('gname').value.trim()||'Our group',fg=dark(q.c)?C.w:C.ink;ground(x,q.c);x.textAlign='center';x.textBaseline='middle';x.fillStyle=fg;
+ if(q.k!=='end'){x.font=HS.replace('#',36);x.fillText(SITE,540,1800)}
+ if(q.k==='in'){const p=pop(t/.6);flower(x,q.c,620,t,360*p);pic(x,'cup',540,620,3.6*p);
+  x.fillStyle=fg;x.globalAlpha=out((t-.3)/.4);text(x,g,1130,150);x.globalAlpha=out((t-.7)/.4);text(x,(period()+' '+L('Awards','অ্যাওয়ার্ডস')).trim(),1300,130);x.globalAlpha=out((t-1.2)/.4);x.fillStyle=C.yel;wrap(x,L('Ke jitlo? Ke dhora khailo?','কে জিতলো? কে ধরা খেলো?'),1470,56);x.globalAlpha=1}
+ if(q.k==='num'){const n=Math.round(St.n*out(t/1.4));x.fillStyle=C.yel;text(x,num(n),500,300,GA,880);x.fillStyle=fg;wrap(x,L('ta message lekha hoise','টা মেসেজ লেখা হয়েছে'),690,60);
+  const h=St.hr%12||12,am=St.hr<12?'AM':'PM';
+  [[num(Object.keys(St.P).length),L('jon member','জন মেম্বার')],[num(St.days),L('din adda','দিন আড্ডা')],[L(h+' '+am,num(h)+' '+am),L('shobcheye busy shomoy','সবচেয়ে ব্যস্ত সময়')]].forEach(([a,b],i)=>{x.globalAlpha=out((t-.8-i*.3)/.4);x.fillStyle=C.yel;text(x,a,930+i*260,130);x.fillStyle=fg;x.font=HS.replace('#',50);x.fillText(b,540,1030+i*260)});x.globalAlpha=1}
+ if(q.k==='aw'){const{a,r}=q.r,p=pop(t/.5),w=a[$('lang').value];
+  x.font=HS.replace('#',42);x.fillText((g+' '+period()).trim(),540,150);flower(x,q.c,520,t,330*p);pic(x,a.id,540,520,3.1*p);
+  confetti(x,t-1);
+  x.fillStyle=fg;x.globalAlpha=out((t-.15)/.35);text(x,w[0],960,132);x.globalAlpha=1;
+  ribbon(x,who(r[0].n),1155,out((t-1)/.35),q.c);x.textAlign='center';
+  x.globalAlpha=out((t-1.4)/.35);x.fillStyle=fg;const nl=wrap(x,w[1].replace('{v}',num(r[0].v)),1335,54);
+  if(!a.low){const y=1335+nl*70+20,top=r.slice(0,3).filter(z=>z.v>0);x.font=HS.replace('#',38);
+   top.forEach((z,i)=>{const yy=y+i*72,bw=360*z.v/r[0].v*out((t-1.5-i*.1)/.5);x.fillStyle=fg;x.textAlign='right';let s=who(z.n);while(x.measureText(s).width>270)s=[...s].slice(0,-2).join('')+'…';x.fillText(s,400,yy);x.fillStyle=i?(dark(q.c)?'#ffffffaa':'#2a0a1c88'):q.c==='yel'||q.c==='lime'?C.pink:C.yel;x.fillRect(424,yy-20,Math.max(6,bw),40);x.fillStyle=fg;x.textAlign='left';x.fillText(num(z.v)+(a.pc?'%':''),440+Math.max(6,bw),yy)})}
+  x.globalAlpha=1;x.textAlign='center'}
+ if(q.k==='end'){const p=pop(t/.5);flower(x,q.c,600,t,330*p);pic(x,'cup',540,600,3.2*p);x.fillStyle=fg;x.globalAlpha=out((t-.3)/.4);text(x,L('Tomar group e','তোমার গ্রুপে'),1080,130);text(x,L('ke jitbe?','কে জিতবে?'),1230,130);x.globalAlpha=out((t-.8)/.4);x.fillStyle=C.yel;x.font=HS.replace('#',50);x.fillText(L('Banao ekhane','বানাও এখানে'),540,1420);text(x,SITE,1510,76,HS,860);x.globalAlpha=1}}
+function draw(x,t){let i=Film.sc.findIndex(q=>t<q.s+q.d);if(i<0)i=Film.sc.length-1;const q=Film.sc[i];scene(x,q,t-q.s);
+ const nx=Film.sc[i+1],left=q.s+q.d-t;if(nx&&left<.28){x.save();x.fillStyle=C[nx.c];x.beginPath();x.arc(540,960,1120*(1-left/.28)**1.6,0,7);x.fill();x.restore()}}
+
+/* ---------- 6. Preview ---------- */
+const X=$('cv').getContext('2d');let T=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,was=0,busy=false;
+const label=()=>$('play').textContent=playing?'Pause':'Play';
+function tick(now){const dt=Math.min(.1,(now-was)/1000);was=now;if(!busy&&playing){T=(T+dt)%Film.dur;paint()}requestAnimationFrame(tick)}
+function paint(){draw(X,T);$('seek').value=T/Film.dur*1000}
+$('play').onclick=()=>{playing=!playing;label()};$('seek').oninput=e=>{playing=false;label();T=Math.min(Film.dur-.01,e.target.value/1000*Film.dur);draw(X,T)};
+
+/* ---------- 7. Controls ---------- */
+function redo(jump){if(jump!=null){const q=Film.sc.find(q=>q.r?.a.id===jump);T=q?q.s+2.2:T}T=Math.min(T,Film.dur-.01);$('out').hidden=true;$('out').replaceChildren();$('cv').hidden=$('ctl').hidden=$('make').hidden=false;paint()}
+function awards(){ $('aw').replaceChildren(...Res.map(r=>{const b=document.createElement('button'),c=document.createElement('canvas'),d=document.createElement('div'),h=document.createElement('b'),s=document.createElement('small'),w=r.a[$('lang').value];
+  c.width=c.height=104;pic(c.getContext('2d'),r.a.id,52,52,1.04);h.textContent=w[0];s.textContent=who(r.r[0].n)+': '+w[1].replace('{v}',num(r.r[0].v));d.append(h,s);b.append(c,d);b.id='a-'+r.a.id;b.setAttribute('aria-pressed',On.has(r.a.id));
+  b.onclick=()=>{if(busy)return;const on=!On.has(r.a.id);if(!on&&On.size===1)return;on?On.add(r.a.id):On.delete(r.a.id);b.setAttribute('aria-pressed',on);build();redo(on?r.a.id:null)};return b}))}
+function count(fresh){const y=$('year').value,ms=y==='all'?Src.msgs:Src.msgs.filter(m=>m.y==y);St=stats(ms);Res=results(St);On=choose(Res);
+ const ns=Object.entries(St.P).sort((a,b)=>b[1].n-a[1].n);
+ $('sum').textContent=(Real?'':'Sample group: ')+St.n.toLocaleString()+' messages from '+ns.length+' people. Tap to add or remove an award. Each winner is the real top scorer.';
+ $('names').replaceChildren(...ns.slice(0,60).map(([n,s],i)=>{const l=document.createElement('label'),q=document.createElement('small'),e=document.createElement('input');q.textContent=s.n.toLocaleString()+' messages';e.id='n'+i;e.maxLength=24;e.autocomplete='off';e.value=Names[n]||n;e.setAttribute('aria-label','Name for '+(Names[n]||n));e.oninput=()=>{Names[n]=e.value;awards();redo()};l.append(q,e);return l}));
+ awards();build();redo()}
+function load(P,name,real){Src=P;Real=real;Names={};
+ for(const m of P.msgs)if(!(m.n in Names))Names[m.n]=/^\+?[\d\s().\-]{7,}$/.test(m.n)?'…'+m.n.replace(/\D/g,'').slice(-4):m.n.slice(0,24);
+ const c={};for(const m of P.msgs)c[m.y]=(c[m.y]||0)+1;const ys=Object.keys(c).sort().reverse();
+ $('year').replaceChildren(...ys.map(y=>new Option(`${y} (${c[y].toLocaleString()} messages)`,y)),new Option('All time','all'));
+ $('year').value=ys.find(y=>c[y]>=50)||'all';
+ $('gname').value=(P.group||name.replace(/\.(txt|zip)$/i,'').replace(/^WhatsApp Chat (with|-) /i,'').replace(/^_chat$/,'')||'Our group').slice(0,32);
+ $('what').textContent=real?'Your group. Pick awards below, then make the video':'Showing a made-up sample group';$('make').textContent=real?'Make my video':'Make the sample video';
+ T=0;count()}
+const fail=m=>{$('err').textContent=m;$('err').hidden=false};
+async function take(f){if(!f||busy)return;$('err').hidden=true;try{
+  let name=f.name,text;const sig=new Uint8Array(await f.slice(0,2).arrayBuffer());
+  if(sig[0]===80&&sig[1]===75){const z=await unzip(f);text=z.text;if(!/^_chat/.test(z.name))name=z.name.split('/').pop()}else{if(f.size>8e7)return fail('That file is too big to be a chat export. Choose the .txt or .zip from WhatsApp.');text=await f.text()}
+  const P=parse(text),n=new Set(P.msgs.map(m=>m.n)).size;
+  if(!P.msgs.length)return fail('No WhatsApp messages found in this file. Export the chat again and choose the .txt or .zip.');
+  if(n<2||P.msgs.length<30)return fail(`Only ${P.msgs.length} messages from ${n} ${n===1?'person':'people'} in this file. Choose a busier group.`);
+  const keep=[Src,Real];load(P,name,true);if(!Res.length){fail('This chat is too quiet for any award. Choose a busier group.');load(keep[0],keep[0].group,keep[1]);return}
+  playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;label();$('stage').scrollIntoView({block:'center',behavior:'smooth'})
+ }catch(e){console.error(e);fail('This file could not be opened. In WhatsApp, export the chat Without media and try again.')}}
+$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+for(const v of['dragover','dragleave','drop'])addEventListener(v,e=>{e.preventDefault();$('drop').classList.toggle('over',v==='dragover');if(v==='drop')take(e.dataTransfer.files[0])});
+$('gname').oninput=()=>redo();$('year').onchange=()=>count();$('lang').onchange=$('hide').onchange=()=>{awards();redo()};
+
+/* ---------- 8. Make the MP4 ---------- */
+const lib=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)});
+async function beat(){ // a small dhol-style loop made here, so no music licence is needed
+ const R=44100,o=new OfflineAudioContext(2,Math.ceil(Film.dur*R),R),m=o.createGain();m.gain.value=.5;m.connect(o.destination);
+ const nb=o.createBuffer(1,R*.3,R),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const tone=(t,f,f2,d,g,ty='sine')=>{const a=o.createOscillator(),v=o.createGain();a.type=ty;a.frequency.setValueAtTime(f,t);a.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);a.connect(v).connect(m);a.start(t);a.stop(t+d)};
+ const hit=(t,f,d,g)=>{const a=o.createBufferSource(),q=o.createBiquadFilter(),v=o.createGain();a.buffer=nb;q.type='bandpass';q.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);a.connect(q).connect(v).connect(m);a.start(t,0,d)};
+ const s=.125,mel=[0,4,7,9,7,4,2,4];
+ for(let i=0,t=0;t<Film.dur-.5;i++,t=i*s){const k=i%16;if([0,3,6,10,12].includes(k))tone(t,150,48,.22,.9);if([4,12].includes(k))hit(t,1800,.14,.7);if(k%2)hit(t,7000,.05,.18);if([2,7,9,14].includes(k))tone(t,420,300,.09,.35,'triangle');if(k%4===0)tone(t,294*2**(mel[(i/4)%8]/12),294*2**(mel[(i/4)%8]/12)*.999,.3,.16,'triangle')}
+ for(const q of Film.sc)if(q.k==='aw'){const t=q.s+1;for(const n of[0,4,7,12])tone(t,587*2**(n/12),587*2**(n/12)*.999,.7,.16,'sawtooth');hit(t,4000,.28,.6)}
+ return o.startRendering()}
+async function encode(show){
+ if(!window.VideoEncoder)throw Error('none');
+ await lib('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js');
+ const F=30;let cfg;for(const[w,h,c,b]of[[1080,1920,'avc1.640028',3e6],[1080,1920,'avc1.4d0028',3e6],[720,1280,'avc1.42001f',35e5]]){const q={codec:c,width:w,height:h,bitrate:b,framerate:F};if((await VideoEncoder.isConfigSupported(q).catch(()=>({}))).supported){cfg=q;break}}
+ if(!cfg)throw Error('none');
+ const ac={codec:'mp4a.40.2',sampleRate:44100,numberOfChannels:2,bitrate:128000};
+ const aud=window.AudioEncoder&&(await AudioEncoder.isConfigSupported(ac).catch(()=>({}))).supported?await beat().catch(()=>null):null;
+ const mx=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget,fastStart:'in-memory',video:{codec:'avc',width:cfg.width,height:cfg.height},...(aud?{audio:{codec:'aac',sampleRate:44100,numberOfChannels:2}}:{})});
+ let bad;const V=new VideoEncoder({output:(c,m)=>mx.addVideoChunk(c,m),error:e=>bad=e});V.configure(cfg);
+ const cv=document.createElement('canvas');cv.width=cfg.width;cv.height=cfg.height;const x=cv.getContext('2d');x.scale(cfg.width/1080,cfg.width/1080);
+ const n=Math.ceil(Film.dur*F);
+ for(let i=0;i<n;i++){if(bad)throw bad;draw(x,i/F);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/F),duration:Math.round(1e6/F)});V.encode(f,{keyFrame:i%60===0});f.close();while(V.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(i%6===0){show(i/n);await new Promise(r=>setTimeout(r))}}
+ await V.flush();if(bad)throw bad;
+ if(aud){const E=new AudioEncoder({output:(c,m)=>mx.addAudioChunk(c,m),error:e=>bad=e});E.configure(ac);const a=aud.getChannelData(0),b=aud.getChannelData(1);
+  for(let i=0;i<a.length;i+=4410){const k=Math.min(4410,a.length-i),d=new Float32Array(k*2);d.set(a.subarray(i,i+k));d.set(b.subarray(i,i+k),k);const q=new AudioData({format:'f32-planar',sampleRate:44100,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(i/44100*1e6),data:d});E.encode(q);q.close()}
+  await E.flush();if(bad)throw bad}
+ mx.finalize();return new Blob([mx.target.buffer],{type:'video/mp4'})}
+function record(show){return new Promise((y,n)=>{ // older browsers: film the preview at normal speed
+ const ty=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder?.isTypeSupported(t));if(!ty||!$('cv').captureStream)return n(Error('none'));
+ const r=new MediaRecorder($('cv').captureStream(30),{mimeType:ty,videoBitsPerSecond:3e6}),d=[];r.ondataavailable=e=>d.push(e.data);r.onstop=()=>y(new Blob(d,{type:ty.split(';')[0]}));r.onerror=n;
+ const s=performance.now();r.start();(function go(){const t=(performance.now()-s)/1000;if(t>=Film.dur)return r.stop();draw(X,t);show(t/Film.dur);requestAnimationFrame(go)})()})}
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;return b};
+$('make').onclick=async()=>{if(busy)return;busy=true;const m=$('make'),lab=m.textContent,show=p=>m.textContent=`Making video ${Math.round(p*100)}%`;m.disabled=true;$('edit').inert=true;$('ctl').inert=true;show(0);
+ try{let b;try{b=await encode(show)}catch(e){console.warn(e);b=await record(show)}
+  finish(b)}catch(e){console.error(e);$('what').textContent='This browser cannot make the video. Open this page in the latest Chrome or Safari.'}
+ busy=false;m.disabled=false;m.textContent=lab;$('edit').inert=false;$('ctl').inert=false};
+async function finish(b){const ext=b.type.includes('mp4')?'mp4':'webm',name='group-chat-awards.'+ext,u=URL.createObjectURL(b),v=document.createElement('video'),o=$('out'),msg=document.createElement('p');
+ v.src=u;v.controls=true;v.playsInline=true;v.loop=true;msg.style.fontSize='15px';msg.setAttribute('role','status');msg.textContent='Your video is ready.';window.lastVideo=b;
+ o.replaceChildren(v,msg);o.hidden=false;$('cv').hidden=$('ctl').hidden=$('make').hidden=true;$('what').textContent=Real?'':'Made from the sample group';v.play().catch(()=>{});
+ const hosted=!!window.claude?.use,file=new File([b],name,{type:b.type});
+ const back=btn('Change awards or names',()=>redo());o.append(back);
+ if(!hosted&&navigator.canShare?.({files:[file]}))msg.after(btn('Share video',()=>navigator.share({files:[file]}).catch(()=>{})));
+ const dl=hosted?await claude.use('downloads'):null;
+ if(o.hidden)return;
+ if(dl)msg.after(btn('Save video',async()=>{try{await dl.save({filename:name,data:b});msg.textContent='Saved.'}catch(e){msg.textContent=e?.code==='host_unavailable'?'This app cannot save files. Open this page in Chrome to save the video.':'The video was not saved. Tap Save video to try again.'}}));
+ else if(!hosted)msg.after(btn('Save video',()=>{const a=document.createElement('a');a.href=u;a.download=name;a.click()}));
+ else msg.textContent='Your video is ready, but this view cannot save files.'}
+
+/* ---------- 9. Export steps ---------- */
+const G={A:[['Open the group and tap the three dots at the top right.',['Search','Mute','More'],2],['Tap Export chat.',['Report','Clear chat','Export chat'],2],['Choose Without media.',['Without media','Include media'],0],['Save it to Files or Drive, then choose it here.',['Files','Drive','Gmail'],0]],
+ I:[['Open the group and tap its name at the top.',['Our group','Search','Mute'],0],['Scroll down and tap Export Chat.',['Clear Chat','Export Chat','Exit Group'],1],['Choose Without Media.',['Attach Media','Without Media'],1],['Tap Save to Files, then choose it here.',['Copy','Save to Files'],1]]};
+function steps(k){$('steps').innerHTML=G[k].map(([t,r,o])=>`<li><div class="ph" aria-hidden="true">${r.map((q,i)=>`<span class="${i===o?'on':''}">${q}</span>`).join('')}</div><p>${t}</p></li>`).join('');$('tA').setAttribute('aria-selected',k==='A');$('tI').setAttribute('aria-selected',k==='I')}
+$('tA').onclick=()=>steps('A');$('tI').onclick=()=>steps('I');steps(/iPhone|iPad/.test(navigator.userAgent)?'I':'A');
+
+load(parse(sample()),'Backbench Unlimited',false);label();requestAnimationFrame(tick);
+Promise.all([document.fonts.load('60px Galada','Aa আ'),document.fonts.load('700 40px "Hind Siliguri"','Aa আ')]).then(()=>paint()).catch(()=>{});
+window.gca={parse,stats,results,draw,load,get Film(){return Film},get Res(){return Res},get St(){return St}};
+}
+</script>
+</body></html>

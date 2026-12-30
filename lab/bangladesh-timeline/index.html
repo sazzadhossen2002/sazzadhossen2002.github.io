@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>আমার বাংলাদেশ টাইমলাইন</title>
+<meta name="claude:search" content="Amar Bangladesh Timeline. A person enters a birth date and gets a short animated film: a boat travels a river past big Bangladesh moments, and each scene shows how old they were. Saves as a vertical video or a picture. Silhouette art, deep green and red, Bangla or Banglish text. Similar to a life timeline or age calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="আমার বাংলাদেশ টাইমলাইন">
+<meta property="og:description" content="জন্ম তারিখ দাও। দেখো বাংলাদেশের বড় মুহূর্তগুলোতে তোমার বয়স কত ছিল।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&display=swap">
+<style>
+/* River journey: bottle green and red from the flag, one palette in both themes. */
+:root{color-scheme:dark;--g:#06281f;--g2:#0d4a37;--r:#f42a41;--w:#fff8ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:var(--w);font:400 17px/1.6 "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.15;margin:0;text-wrap:balance}h2{font-size:clamp(28px,4vw,40px)}p{margin:0;max-width:60ch}
+.band{padding:clamp(28px,5vw,60px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+button{font:600 17px/1.2 "Anek Bangla",system-ui,sans-serif;min-height:48px;padding:12px 20px;border:0;border-radius:10px;background:var(--g2);color:var(--w);cursor:pointer}
+button.p{background:var(--r);color:#fff;font-size:20px;font-weight:800;min-height:56px}
+button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,select{font:400 17px/1.3 "Anek Bangla",system-ui,sans-serif;min-height:50px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:var(--w);color:#0b211a}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:clamp(24px,6vw,84px);align-items:center}
+h1{font-size:clamp(36px,5.6vw,60px)}#f{display:grid;gap:14px;margin-top:22px;max-width:460px}
+#f label{display:grid;gap:4px;font-weight:600}.d{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:8px}
+#err{background:var(--w);color:#a10d22;border-radius:10px;padding:8px 14px;font-weight:600}
+#st{display:grid;gap:10px;scroll-margin:12px}#cv,#out video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#000}
+.row{display:flex;gap:10px;align-items:center}.row button{flex:1}#seek{min-height:28px;padding:0;background:none;accent-color:var(--r)}
+#what{text-align:center;font-size:15px;max-width:none}#out{display:grid;gap:10px}
+@media(max-width:680px){#top .in{grid-template-columns:minmax(0,1fr)}#st{max-width:350px;width:100%;margin:auto}}
+</style>
+<section id="top" class="band"><div class="in">
+ <div>
+  <h1>বাংলাদেশের বড় মুহূর্তগুলোতে তোমার বয়স কত ছিল?</h1>
+  <form id="f">
+   <label>জন্ম তারিখ<span class="d"><select id="bd" aria-label="দিন"></select><select id="bm" aria-label="মাস"></select><select id="by" aria-label="বছর"></select></span></label>
+   <label>নাম (না দিলেও চলবে)<input id="nm" maxlength="18" autocomplete="given-name"></label>
+   <label>ভিডিওর ভাষা<select id="lang"><option value="0">বাংলা</option><option value="1">Banglish</option></select></label>
+   <p id="err" role="alert" hidden></p>
+   <button class="p" id="go">আমার টাইমলাইন দেখাও</button>
+   <p style="font-size:15px">তোমার নাম আর জন্ম তারিখ কোথাও পাঠানো হয় না। সব তোমার ফোনেই তৈরি হয়।</p>
+  </form>
+ </div>
+ <div id="st">
+  <canvas id="cv" width="1080" height="1920" role="img" aria-label="তোমার টাইমলাইনের ভিডিও"></canvas>
+  <div id="ctl"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="ভিডিওর অবস্থান"><div class="row"><button id="play">থামাও</button><button id="snd">শব্দসহ দেখো</button></div></div>
+  <p id="what">নমুনা: ১৪ আগস্ট ২০০১ এ জন্ম</p>
+  <div class="row" id="mk"><button class="p" id="make">ভিডিও বানাও</button><button id="img" style="min-height:56px">ছবি</button></div>
+  <div id="out" hidden></div>
+ </div>
+</div></section>
+<style>#pick{background:var(--w);color:#0b211a}#ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;margin-top:20px}
+#ev button{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:#e6e4d3;color:#0b211a;font-weight:400;line-height:1.35}
+#ev button[aria-pressed=true]{background:var(--g2);color:var(--w)}#ev b{font-size:26px;font-weight:800;line-height:1;text-align:center}#ev small{font-size:14px;display:block}#pick :focus-visible{outline-color:var(--r)}</style>
+<section id="pick" class="band"><div class="in"><h2>কোন মুহূর্তগুলো থাকবে?</h2><p>চাপ দিয়ে যোগ করো বা বাদ দাও। একসাথে ১০টা পর্যন্ত রাখা যায়।</p><div id="ev"></div></div></section>
+<section class="band"><div class="in"><p style="font-size:15px">যেসব ঘটনার শুধু মাস বা বছর দেখানো আছে, সেগুলোতে বয়সটা আনুমানিক।</p></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),SITE=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\.0/.test(location.host)?(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,''):'';
+const MB=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'],ME=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let G=0; // 0 Bangla script, 1 Banglish
+const N=n=>G?String(n):String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),L=(a,b)=>G?b:a,comma=n=>N(n.toLocaleString('en-IN'));
+
+/* date, picture, sky, weight (how likely it is chosen), title and line in both scripts. q:0 = no joke on this scene */
+const E=[
+['1971-12-16','soudho','flag',9,'বিজয় দিবস','Bijoy Dibosh','নতুন একটা দেশ: বাংলাদেশ','Notun ekta desh: Bangladesh',0],
+['1980-12-01','tv','dusk',6,'বিটিভি রঙিন হলো','BTV rongin holo','সাদা-কালোর দিন শেষ','Shada-kalo r din shesh'],
+['1986-03-31','field','day',5,'প্রথম ওয়ানডে','Prothom ODI','প্রতিপক্ষ পাকিস্তান, এশিয়া কাপ','Protipokkho Pakistan, Asia Cup'],
+['1989','tv','dusk',6,'ইত্যাদি শুরু','Ittyadi shuru','পুরো পাড়া এক টিভির সামনে','Puro para ek TV r shamne'],
+['1993','tv','rain',8,'কোথাও কেউ নেই','Kothao Keu Nei','বাকের ভাইয়ের জন্য কাঁদলো সবাই','Baker Bhai er jonno kadlo shobai'],
+['1996-06','net','night',5,'ইন্টারনেট এলো','Internet elo','দেশে প্রথম ইন্টারনেট সংযোগ','Deshe prothom internet connection'],
+['1997-03-26','tower','dawn',5,'গ্রামীণফোন চালু','Grameenphone chalu','হাতে হাতে মোবাইলের শুরু','Hate hate mobile er shuru'],
+['1997-04-13','cup','gold',9,'আইসিসি ট্রফি জয়','ICC Trophy joy','কেনিয়াকে হারিয়ে বিশ্বকাপের টিকিট','Kenya ke hariye World Cup er ticket'],
+['1998-06-23','jamuna','day',7,'যমুনা সেতু খুললো','Jamuna Setu khullo','উত্তরবঙ্গ এলো কাছে','Uttorbongo elo kache'],
+['1999-05-31','field','gold',9,'পাকিস্তানকে হারালাম','Pakistan ke haralam','বিশ্বকাপ, নর্দাম্পটন','World Cup, Northampton'],
+['1999-11-17','minar','dawn',7,'একুশ হলো সারা বিশ্বের','Ekush holo shara bishwer','আন্তর্জাতিক মাতৃভাষা দিবসের স্বীকৃতি','Antorjatik Matribhasha Dibosh er shikriti'],
+['2000-11-10','field','day',6,'প্রথম টেস্ট','Prothom Test','ঢাকায় ভারতের বিপক্ষে','Dhaka y India r bipokkhe'],
+['2005-06-18','field','gold',9,'অস্ট্রেলিয়াকে হারালাম','Australia ke haralam','কার্ডিফ, বিশ্বচ্যাম্পিয়নরা হেরে গেল','Cardiff, bishwo champion ra here gelo'],
+['2006-10-13','medal','dawn',6,'নোবেল এলো দেশে','Nobel elo deshe','ড. ইউনূস ও গ্রামীণ ব্যাংক','Dr. Yunus o Grameen Bank'],
+['2007-03-17','field','day',8,'ভারতকে হারালাম','India ke haralam','বিশ্বকাপ, তামিম-মুশফিক-সাকিবের ফিফটি','World Cup, Tamim-Mushfiq-Shakib er fifty'],
+['2011','cash','day',7,'বিকাশ চালু','bKash chalu','"বিকাশ করে দিও" শুরু','"bKash kore dio" shuru'],
+['2012-03-22','field','rain',9,'মাত্র ২ রানের কান্না','Matro 2 run er kanna','এশিয়া কাপ ফাইনাল, মিরপুর','Asia Cup final, Mirpur'],
+['2012-10','tower','night',4,'থ্রিজি এলো','3G elo','ভিডিও লোড হতো, আস্তে আস্তে','Video load hoto, aste aste'],
+['2015-03-09','field','gold',8,'বিশ্বকাপের কোয়ার্টার ফাইনালে','World Cup er quarter final e','অ্যাডিলেডে ইংল্যান্ডকে হারিয়ে','Adelaide e England ke hariye'],
+['2018-02-19','tower','dusk',4,'ফোরজি চালু','4G chalu','এবার বাফারিং কম','Ebar buffering kom'],
+['2018-05-12','rocket','night',7,'মহাকাশে বাংলাদেশ','Mohakashe Bangladesh','দেশের প্রথম স্যাটেলাইট','Desher prothom satellite'],
+['2020-02-09','cup','gold',9,'অনূর্ধ্ব-১৯ বিশ্বকাপ জয়','U-19 World Cup joy','ফাইনালে ভারতকে হারিয়ে','Final e India ke hariye'],
+['2020-03-17','school','rain',7,'স্কুল-কলেজ বন্ধ','School-college bondho','করোনায় ঘরবন্দি দেশ','Corona y ghorbondi desh',0],
+['2022-02-23','song','dusk',5,'কোক স্টুডিও বাংলা','Coke Studio Bangla','প্রথম গান "নাসেক নাসেক"','Prothom gaan "Nasek Nasek"'],
+['2022-06-25','padma','gold',9,'পদ্মা সেতু','Padma Setu','৬.১৫ কিলোমিটার, এপার থেকে ওপার','6.15 kilometer, epar theke opar'],
+['2022-09-19','cup','dawn',8,'সাফ জিতলো মেয়েরা','SAFF jitlo meyera','কাঠমান্ডুতে নেপালকে ৩-১','Kathmandu te Nepal ke 3-1'],
+['2022-12-28','metro','dusk',8,'মেট্রোরেল চালু','Metrorail chalu','উত্তরা থেকে আগারগাঁও','Uttara theke Agargaon'],
+['2024-07-18','dark','night',9,'দেশজুড়ে ইন্টারনেট বন্ধ','Deshjure internet bondho','জুলাই ২০২৪, ছাত্র-জনতার আন্দোলন','July 2024, chhatro-jonotar andolon',0],
+['2024-10-30','cup','day',6,'আবার সাফ চ্যাম্পিয়ন','Abar SAFF champion','মেয়েরা জিতলো টানা দ্বিতীয়বার','Meyera jitlo tana ditiyobar'],
+['2025-07-02','field','dawn',7,'মেয়েরা এশিয়ান কাপে','Meyera Asian Cup e','দেশের ফুটবলে প্রথমবার','Desher football e prothombar']
+].map(([d,pic,sky,w,b,r,lb,lr,q],i)=>{const p=d.split('-').map(Number);return{i,p,pic,sky,w,t:[b,r],l:[lb,lr],q:q!==0,ms:Date.UTC(p[0],(p[1]||7)-1,p[2]||(p[1]?15:1)),y:p[0]}});
+const when=e=>[e.p[2]&&N(e.p[2]),e.p[1]&&(G?ME:MB)[e.p[1]-1],N(e.y)].filter(Boolean).join(' ');
+const Q=[[3,['তখনও কোলে চড়ে ঘুরতে','কিছুই মনে নেই, তাই না?'],['Tokhono kole chore ghurte','Kichui mone nai, tai na?']],
+[6,['সারাদিন দৌড়াদৌড়ির বয়স','তখন সবচেয়ে বড় চিন্তা চকলেট'],['Sharadin douradouri r boyosh','Tokhon shobcheye boro chinta chocolate']],
+[11,['কাঁধে স্কুলব্যাগ, পকেটে টিফিনের টাকা','বিকেল মানেই মাঠ'],['Kadhe school bag, pocket e tiffin er taka','Bikel manei math']],
+[16,['কোচিং আর বন্ধু, এই ছিল জীবন','ক্লাসে পরদিন এই নিয়েই গল্প'],['Coaching ar bondhu, ei chilo jibon','Porer din class e ei niyei golpo']],
+[19,['সামনে পরীক্ষা, মন অন্য কোথাও','SSC-HSC এর টেনশনের বয়স'],['Shamne porikkha, mon onno kothao','SSC-HSC er tension er boyosh']],
+[25,['ক্যাম্পাস, চা আর আড্ডার বয়স','স্বপ্ন বড়, পকেট খালি'],['Campus, cha ar adda r boyosh','Shopno boro, pocket khali']],
+[40,['কাঁধে তখন অনেক দায়িত্ব','ব্যস্ত দিনেও এটা মনে আছে?'],['Kadhe tokhon onek dayitto','Besto din eo eta mone ache?']],
+[200,['কত কিছু নিজের চোখে দেখা','এই গল্প ছোটদের শোনানোর মতো'],['Koto kichu nijer chokhe dekha','Ei golpo chhotoder shonanor moto']]];
+
+/* ---------- ages ---------- */
+let B={d:14,m:8,y:2001,n:''},On=new Set,Film={sc:[],dur:1},mine=false;
+const bms=()=>Date.UTC(B.y,B.m-1,B.d);
+function gap(a,z){const p=new Date(a),q=new Date(z);let m=(q.getUTCFullYear()-p.getUTCFullYear())*12+q.getUTCMonth()-p.getUTCMonth();if(q.getUTCDate()<p.getUTCDate())m--;return{y:Math.floor(m/12),m,d:Math.round((z-a)/864e5)}}
+const age=e=>{const g=gap(bms(),e.ms);return g.y>=1?{n:N(g.y),u:L('বছর','bochor'),y:g.y}:g.m>=1?{n:N(g.m),u:L('মাস','mash'),y:0}:{n:N(Math.max(0,g.d)),u:L('দিন','din'),y:0}};
+const lived=()=>E.filter(e=>e.ms>=bms());
+function auto(){ // best known moments, spread across the person's life
+ const S=new Set,a=lived();while(S.size<Math.min(8,a.length)){let b=null,s=-1;for(const e of a)if(!S.has(e.i)){const near=Math.min(9,...[...S].map(i=>Math.abs(E[i].ms-e.ms)/3.15e10)),same=[...S].filter(i=>E[i].pic===e.pic).length,v=e.w+near*.9-same*1.3;if(v>s){s=v;b=e}}S.add(b.i)}return S}
+function build(){const a=E.filter(e=>On.has(e.i)),pre=E.filter(e=>e.ms<bms()).pop(),sc=[{k:'in',sky:'dawn',d:3.6,a:0}];
+ if(pre)sc.push({k:'pre',e:pre,sky:pre.sky,pic:pre.pic,d:3.4,a:0});
+ a.forEach((e,i)=>sc.push({k:'ev',e,i,sky:e.sky,pic:e.pic,d:3.9,a:gap(bms(),e.ms).y}));
+ sc.push({k:'end',sky:'flag',d:5.2,a:gap(bms(),Date.now()).y});let s=0;for(const q of sc){q.s=s;s+=q.d}Film={sc,dur:s};Beat=null}
+
+/* ---------- paint ---------- */
+const SKY={dawn:['#152c4a','#8a3f66','#ffb07c'],day:['#0a4a55','#1f7f7d','#f3d692'],gold:['#471833','#b23c36','#ffc661'],dusk:['#170f38','#5d2460','#f2745c'],night:['#040916','#0b2138','#2f6672'],rain:['#131d26','#2b444e','#86a39e'],flag:['#04211a','#0b5a42','#e2b65c']};
+const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=cl(v);return v*v*(3-2*v)},out=v=>1-(1-cl(v))**3,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,k)=>{a=hex(a);b=hex(b);return'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k))+')'};
+const rnd=i=>{const s=Math.sin(i*127.1+11)*43758.5;return s-Math.floor(s)},H=1290;
+const FN='"Anek Bangla","Noto Sans Bengali",sans-serif';
+function T(x,t,y,s,w=800,max=930,px=540){do x.font=`${w} ${s}px ${FN}`;while(x.measureText(t).width>max&&(s-=3)>26);x.fillText(t,px,y);return s}
+const P=(x,...a)=>{x.beginPath();a.forEach(([p,q],i)=>i?x.lineTo(p,q):x.moveTo(p,q));x.closePath();x.fill()};
+const R=(x,a,b,c,d)=>x.fillRect(a,b,c,d),O=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const dk='#0a1a1c',lit='#ffd98a',red='#f42a41';
+/* pictures stand on y=0, about 640 wide, 330 high */
+const PIC={
+ field(x,t){x.fillStyle=dk;x.beginPath();x.ellipse(0,0,400,95,0,Math.PI,0);x.fill();for(let i=0;i<46;i++){x.fillStyle=[red,'#fff','#1f9d6b',lit][i%4];O(x,-340+i*15,-34-46*Math.sqrt(Math.max(0,1-((-340+i*15)/390)**2))+rnd(i)*20-Math.abs(Math.sin(t*5+i))*7,6)}
+  for(const a of[-330,-190,190,330]){x.fillStyle=dk;R(x,a-6,-330,12,330);R(x,a-52,-372,104,56);x.fillStyle='#fffbe0';for(let i=0;i<8;i++)O(x,a-39+i%4*26,-357+(i>>2)*26,9);x.save();x.globalAlpha=.13;x.fillStyle='#fffbe0';P(x,[a-50,-345],[a+50,-345],[a*.35+190,-10],[a*.35-190,-10]);x.restore()}
+  x.fillStyle='#14614a';x.beginPath();x.ellipse(0,0,330,34,0,Math.PI,0);x.fill()},
+ tv(x,t){x.fillStyle=dk;R(x,-210,-20,420,20);R(x,-170,-60,24,60);R(x,146,-60,24,60);x.lineWidth=10;x.strokeStyle=dk;x.beginPath();x.moveTo(-20,-320);x.lineTo(-110,-420);x.moveTo(20,-320);x.lineTo(120,-430);x.stroke();x.fillStyle='#6b3b22';R(x,-220,-325,440,275);x.fillStyle='#101010';R(x,-196,-302,310,228);const c=['#e8e8e8','#e8d84a','#48c9c9','#4fc05a','#c653b8','#d8433f','#3f56c6'];c.forEach((q,i)=>{x.fillStyle=q;R(x,-186+i*41.5,-292,42,208)});x.fillStyle='rgba(255,255,255,'+(.08+.07*Math.sin(t*9))+')';R(x,-186,-292,290,208);x.fillStyle=lit;O(x,166,-260,22);O(x,166,-195,22);x.fillStyle=dk;for(let i=0;i<5;i++)R(x,140,-150+i*15,54,6)},
+ tower(x,t){x.strokeStyle=dk;x.lineWidth=12;x.beginPath();x.moveTo(-95,0);x.lineTo(-14,-440);x.moveTo(95,0);x.lineTo(14,-440);x.stroke();x.lineWidth=7;x.beginPath();for(let i=0;i<8;i++){const w=95-i*10.1,v=95-(i+1)*10.1;x.moveTo(-w,-i*55);x.lineTo(v,-i*55-55);x.moveTo(w,-i*55);x.lineTo(-v,-i*55-55)}x.stroke();x.fillStyle=dk;R(x,-56,-430,22,70);R(x,34,-430,22,70);x.fillStyle=red;O(x,0,-458,13);x.lineWidth=9;for(let i=0;i<3;i++){const k=(t*.7+i/3)%1;x.strokeStyle=`rgba(255,217,138,${1-k})`;for(const s of[0,Math.PI]){x.beginPath();x.arc(0,-440,60+k*190,s-.55,s+.55);x.stroke()}}},
+ net(x,t){PIC.tv(x,t);x.fillStyle='#0b2f3a';R(x,-186,-292,290,208);x.fillStyle='#7ff0c8';for(let i=0;i<6;i++)R(x,-168,-272+i*32,cl(t*1.2-i*.35)*(120+rnd(i)*130),12)},
+ cup(x,t){x.save();x.globalAlpha=.16;x.translate(0,-230);x.rotate(t*.25);x.fillStyle=lit;for(let i=0;i<12;i++){x.rotate(Math.PI/6);P(x,[0,0],[-46,-430],[46,-430])}x.restore();x.fillStyle=dk;R(x,-105,-46,210,46);R(x,-75,-78,150,34);x.strokeStyle='#e0a030';x.lineWidth=22;for(const s of[-1,1]){x.beginPath();x.ellipse(s*112,-300,56,62,0,0,7);x.stroke()}x.fillStyle='#ffcf57';x.beginPath();x.moveTo(-125,-385);x.lineTo(125,-385);x.quadraticCurveTo(120,-190,24,-165);x.lineTo(24,-78);x.lineTo(-24,-78);x.lineTo(-24,-165);x.quadraticCurveTo(-120,-190,-125,-385);x.fill();x.fillStyle='#e0a030';x.beginPath();x.moveTo(50,-385);x.lineTo(125,-385);x.quadraticCurveTo(120,-190,24,-165);x.lineTo(24,-78);x.lineTo(4,-78);x.lineTo(4,-165);x.quadraticCurveTo(60,-220,50,-385);x.fill();x.fillStyle='#0b6a4c';O(x,-20,-290,48);x.fillStyle=red;O(x,-24,-290,27)},
+ span(x,truss){x.fillStyle=dk;R(x,-900,-150,1800,26);for(let i=-4;i<=4;i++){P(x,[i*210-20,-128],[i*210+20,-128],[i*210+30,60],[i*210-30,60])}if(truss){R(x,-900,-232,1800,16);x.strokeStyle=dk;x.lineWidth=11;x.beginPath();for(let i=-9;i<9;i++){x.moveTo(i*105,-140);x.lineTo(i*105+52,-226);x.lineTo(i*105+105,-140)}x.stroke()}},
+ jamuna(x,t){PIC.span(x,0);x.fillStyle=dk;for(let i=-8;i<9;i++)R(x,i*105,-235,6,90);x.fillStyle=lit;for(let i=-8;i<9;i++)O(x,i*105+3,-238,9);x.fillStyle=red;const a=-500+t*190;R(x,a,-196,120,46);x.fillStyle=lit;for(let i=0;i<4;i++)R(x,a+12+i*27,-186,18,15);x.fillStyle='#000';O(x,a+26,-150,11);O(x,a+94,-150,11)},
+ padma(x,t){PIC.span(x,1);x.fillStyle=lit;for(let i=-8;i<9;i++)O(x,i*105,-250,8);for(let i=0;i<4;i++){const a=((t*170+i*260)%1300)-650;x.fillStyle=[red,'#fff','#2aa57a','#ffcf57'][i];R(x,a,-266,74,32)}},
+ metro(x,t){x.fillStyle=dk;R(x,-900,-190,1800,30);for(let i=-3;i<=3;i++){R(x,i*260-24,-160,48,160);P(x,[i*260-70,-165],[i*260+70,-165],[i*260+24,-110],[i*260-24,-110])}const a=700-out(t/2.4)*900;for(let i=0;i<4;i++){const b=a+i*232;x.fillStyle='#e9f1ee';R(x,b,-292,224,98);x.fillStyle='#0b7a55';R(x,b,-222,224,14);x.fillStyle=red;R(x,b,-206,224,8);x.fillStyle='#17343c';for(let j=0;j<4;j++)R(x,b+14+j*52,-274,40,40)}x.fillStyle='#e9f1ee';P(x,[a,-292],[a,-194],[a-46,-194],[a-34,-262])},
+ minar(x,t){x.fillStyle=red;O(x,0,-215,120);x.strokeStyle='#f7f0df';x.lineWidth=20;const c=(a,h,w)=>{x.beginPath();x.moveTo(a-w,-40);x.lineTo(a-w,-h);x.lineTo(a+w,-h);x.lineTo(a+w,-40);x.moveTo(a,-40);x.lineTo(a,-h);x.stroke()};c(-250,200,38);c(-145,270,42);c(145,270,42);c(250,200,38);x.beginPath();x.moveTo(-66,-40);x.lineTo(-66,-270);x.lineTo(-52,-370);x.lineTo(52,-370);x.lineTo(66,-270);x.lineTo(66,-40);x.moveTo(-22,-40);x.lineTo(-22,-365);x.moveTo(22,-40);x.lineTo(22,-365);x.stroke();x.fillStyle=dk;R(x,-340,-40,680,40)},
+ soudho(x,t){x.fillStyle=red;O(x,0,-250,150);x.fillStyle='#0a1a1c';[[330,150],[270,215],[205,285],[145,360],[85,440],[30,520]].forEach(([w,h],i)=>{x.fillStyle=mix('#0a1a1c','#3a5a54',i/7);P(x,[-w,0],[0,-h],[w,0])});x.fillStyle='#0a1a1c';P(x,[-14,0],[0,-515],[14,0])},
+ medal(x,t){x.fillStyle=red;P(x,[-120,-470],[-40,-470],[40,-250],[-30,-250]);x.fillStyle='#0b7a55';P(x,[120,-470],[40,-470],[-40,-250],[30,-250]);x.fillStyle='#e0a030';O(x,0,-150,140);x.fillStyle='#ffcf57';O(x,-8,-156,118);x.fillStyle='#b87a1c';x.beginPath();x.ellipse(0,-160,52,24,-.3,0,7);x.fill();P(x,[36,-178],[92,-206],[60,-160]);P(x,[-40,-150],[-96,-120],[-80,-168]);P(x,[-14,-168],[30,-240],[26,-160])},
+ cash(x,t){x.fillStyle=dk;x.beginPath();x.roundRect(-115,-430,230,420,30);x.fill();x.fillStyle='#fff';R(x,-97,-396,194,340);x.fillStyle='#d9126a';R(x,-97,-396,194,92);x.fillStyle='#17343c';for(let i=0;i<9;i++)O(x,-52+i%3*52,-250+(i/3|0)*56,15);x.fillStyle='#ffcf57';for(let i=0;i<5;i++){const k=(t*.45+i*.2)%1;x.globalAlpha=1-k;O(x,150+k*200,-250-Math.sin(k*3)*140+i*14,26)}x.globalAlpha=1},
+ rocket(x,t){const k=out(t/3.5),y=-40-k*95;x.fillStyle=dk;R(x,-190,-300,20,300);R(x,-190,-300,90,12);for(let i=0;i<9;i++){x.fillStyle=`rgba(255,240,210,${.32-i*.025})`;O(x,(rnd(i)-.5)*(90+i*55),-10-i*5,50+rnd(i+9)*40)}x.fillStyle='#ffb03a';P(x,[-24,y],[24,y],[0,y+170+Math.sin(t*40)*30]);x.fillStyle='#fff';P(x,[-15,y],[15,y],[0,y+90]);x.fillStyle='#f3f4ef';R(x,-30,y-250,60,252);P(x,[-30,y-248],[30,y-248],[0,y-335]);x.fillStyle='#0b6a4c';R(x,-30,y-190,60,56);x.fillStyle=red;O(x,-3,y-162,17);x.fillStyle=dk;P(x,[-30,y-60],[-62,y],[-30,y]);P(x,[30,y-60],[62,y],[30,y])},
+ school(x){x.fillStyle=dk;R(x,-330,-190,660,190);P(x,[-365,-190],[0,-300],[365,-190]);x.fillStyle='#3b5560';for(let i=0;i<7;i++)if(i!==3)R(x,-300+i*90,-140,56,64);x.fillStyle='#5d2f2a';R(x,-42,-130,84,130);x.strokeStyle='#c9a24a';x.lineWidth=7;x.strokeRect(-14,-80,28,24);x.fillStyle='#ffcf57';R(x,-20,-66,40,30);x.fillStyle=dk;R(x,250,-420,9,260)},
+ song(x,t){for(let i=0;i<13;i++){const h=60+Math.abs(Math.sin(t*3.4+i*1.7))*190;x.fillStyle=i%3?lit:red;R(x,-300+i*47,-h,30,h)}x.save();x.translate(0,-190);x.rotate(-.42);x.fillStyle='#a8492a';O(x,0,90,88);O(x,0,-20,64);x.fillStyle=dk;O(x,0,40,26);R(x,-11,-250,22,300);R(x,-24,-292,48,52);x.restore()},
+ dark(x,t){for(let i=0;i<13;i++){const h=110+rnd(i+3)*230;x.fillStyle='#07131c';R(x,-440+i*68,-h,62,h)}x.fillStyle='#04090f';x.beginPath();x.roundRect(-85,-350,170,320,24);x.fill();x.fillStyle='#143040';R(x,-70,-322,140,250);x.strokeStyle='#d8e4e4';x.lineWidth=12;x.lineCap='round';for(const r of[26,52,78]){x.beginPath();x.arc(0,-168,r,-2.3,-.84);x.stroke()}x.strokeStyle=red;x.beginPath();x.moveTo(-50,-255);x.lineTo(50,-130);x.stroke();x.lineCap='butt'}
+};
+function person(x,a,t){ // the viewer, growing up scene by scene
+ const h=a<1?74:a<18?84+a*5.4:182,s=h/182,k=a>=60;x.save();x.scale(s,s);x.fillStyle='#17343c';R(x,-26,-86,22,86);R(x,5,-86,22,86);x.fillStyle=red;x.beginPath();x.roundRect(-36,-150,73,86,18);x.fill();x.fillStyle='#c98a5b';const r=a<18?30-a*.35:23;O(x,0,-150-r*.9,r);x.fillStyle=k?'#dfe5e2':'#120c0a';x.beginPath();x.arc(0,-153-r*.95,r+2,Math.PI*.95,Math.PI*2.05);x.fill();x.strokeStyle='#c98a5b';x.lineWidth=13;x.lineCap='round';x.beginPath();x.moveTo(30,-134);x.lineTo(64,-166-Math.sin(t*2)*6);x.stroke();x.restore();
+ if(a<13){const kx=190+Math.sin(t*.9)*36,ky=-430+Math.cos(t*1.3)*26;x.strokeStyle='rgba(255,248,234,.75)';x.lineWidth=2.5;x.beginPath();x.moveTo(64*s,-166*s);x.quadraticCurveTo(120,-190,kx,ky+40);x.stroke();x.fillStyle=lit;P(x,[kx,ky-52],[kx+42,ky],[kx,ky+52],[kx-42,ky]);x.fillStyle=red;P(x,[kx,ky-52],[kx+42,ky],[kx,ky]);P(x,[kx,ky+52],[kx-42,ky],[kx,ky])}}
+function boat(x,a,t){x.save();x.translate(540,1590+Math.sin(t*1.5)*7);x.rotate(Math.sin(t*1.1)*.012);
+ x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(0,62,350,20,0,0,7);x.fill();
+ x.save();x.translate(120,-14);person(x,a,t);x.restore();
+ x.fillStyle='#0c1514';R(x,-262,-112,20,84);x.beginPath();x.roundRect(-282,-172,58,78,14);x.fill();O(x,-253,-190,20);P(x,[-296,-196],[-210,-196],[-253,-236]);x.strokeStyle='#0c1514';x.lineWidth=9;x.beginPath();x.moveTo(-236,-150);x.lineTo(-330+Math.sin(t*2)*24,96);x.stroke();
+ x.fillStyle='#8a5a2c';x.beginPath();x.moveTo(-190,-22);x.quadraticCurveTo(-90,-180,10,-22);x.fill();x.strokeStyle='#5d3a1a';x.lineWidth=5;for(let i=0;i<5;i++){x.beginPath();x.moveTo(-160+i*36,-24);x.quadraticCurveTo(-90+(i-2)*22,-150,-90+(i-2)*12,-100);x.stroke()}
+ x.fillStyle='#1b0f0b';x.beginPath();x.moveTo(-372,-86);x.quadraticCurveTo(-250,-14,0,-16);x.quadraticCurveTo(250,-14,378,-104);x.quadraticCurveTo(290,66,0,68);x.quadraticCurveTo(-290,66,-372,-86);x.fill();x.strokeStyle=red;x.lineWidth=8;x.beginPath();x.moveTo(-346,-62);x.quadraticCurveTo(-230,6,0,6);x.quadraticCurveTo(240,6,350,-74);x.stroke();x.restore()}
+function world(x,g,q,nx,k){ // k: 0 = this scene, 1 = the next one
+ const c=[0,1,2].map(i=>mix(SKY[q.sky][i],SKY[nx.sky][i],k)),far=c[1];let v=x.createLinearGradient(0,0,0,H);v.addColorStop(0,c[0]);v.addColorStop(.52,c[1]);v.addColorStop(1,c[2]);x.fillStyle=v;R(x,0,0,1080,H);
+ const nt=(q.sky==='night'?1-k:0)+(nx.sky==='night'?k:0),rn=(q.sky==='rain'?1-k:0)+(nx.sky==='rain'?k:0);
+ if(nt>0){x.fillStyle='#fff';for(let i=0;i<70;i++){x.globalAlpha=nt*(.3+.6*Math.abs(Math.sin(g+i)));O(x,rnd(i)*1080,rnd(i+80)*1050,1.5+rnd(i+7)*2.5)}x.globalAlpha=nt;x.fillStyle='#f6efd2';O(x,880,1010,50);x.globalAlpha=1}
+ else if(!rn){x.save();x.globalAlpha=.9;x.fillStyle='#fff1c4';const s=x.createRadialGradient(820,1110,10,820,1110,250);s.addColorStop(0,'rgba(255,241,196,.95)');s.addColorStop(.25,'rgba(255,226,160,.45)');s.addColorStop(1,'rgba(255,220,150,0)');x.fillStyle=s;R(x,560,850,520,H-850);x.restore()}
+ // far bank: trees, homes, and a city that rises with the years
+ const yr=(q.e?.y||B.y)+(((nx.e?.y||2026)-(q.e?.y||B.y))*k),city=cl((yr-1978)/45);
+ x.fillStyle=mix(SKY[q.sky][1],'#0a1a1c',.45);x.globalAlpha=.75;for(let i=0;i<34;i++){const a=((i*64-g*22)%2176+2176)%2176-160,h=(40+rnd(i+40)*230)*city;R(x,a,H-46-h,50,h+46)}x.globalAlpha=1;
+ x.fillStyle='#0d2a26';for(let i=0;i<30;i++){const a=((i*92-g*48)%2760+2760)%2760-250,r=44+rnd(i)*42;if(i%5===2){x.save();x.translate(a,H);x.rotate((rnd(i)-.5)*.22);R(x,-6,-210,12,210);for(let j=0;j<7;j++){x.save();x.translate(0,-208);x.rotate(-1.9+j*.63+Math.sin(g+i)*.04);x.beginPath();x.ellipse(0,-46,11,56,0,0,7);x.fill();x.restore()}x.restore()}else if(i%6===4){R(x,a-44,H-62,88,62);P(x,[a-66,H-58],[a,H-116],[a+66,H-58]);x.fillStyle=lit;R(x,a-12,H-44,22,24);x.fillStyle='#0d2a26'}else{O(x,a,H-r*.55,r);O(x,a+r*.8,H-r*.35,r*.7)}}
+ R(x,0,H-16,1080,18);
+ v=x.createLinearGradient(0,H,0,1920);v.addColorStop(0,mix(SKY[q.sky][2],SKY[nx.sky][2],k));v.addColorStop(.3,far);v.addColorStop(1,c[0]);x.fillStyle=v;R(x,0,H,1080,630);x.fillStyle='rgba(6,20,22,.3)';R(x,0,H,1080,630);
+ return{nt,rn}}
+function water(x,g){x.fillStyle='rgba(255,240,205,.32)';for(let i=0;i<34;i++){const y=H+22+(i/34)**1.5*580,w=40+rnd(i)*170*(y-H)/360,a=((rnd(i+5)*1500-g*(30+(y-H)*.28))%1500+1500)%1500-200;R(x,a,y,w,2+(y-H)/170)}}
+function lines(x,q,t){ // words of each scene
+ const o=ease(t/.45)*(1-ease((t-q.d+.38)/.38));x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff8ea';x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=18;const A=(d,f)=>{x.globalAlpha=o*ease((t-d)/.4);f()};
+ if(q.k==='in'){A(0,()=>T(x,B.n||L('আমি','Ami'),440,170));A(.5,()=>T(x,B.n?L('আর বাংলাদেশ','ar Bangladesh'):L('আর আমার বাংলাদেশ','ar amar Bangladesh'),580,96));A(1.2,()=>T(x,L('যাত্রা শুরু ','Jatra shuru ')+N(B.d)+' '+(G?ME:MB)[B.m-1]+' '+N(B.y),730,58,600))}
+ if(q.k==='pre'){const g=gap(q.e.ms,bms()),s=g.y>=1?N(g.y)+L(' বছর',' bochor'):g.m>=1?N(g.m)+L(' মাস',' mash'):N(g.d)+L(' দিন',' din');A(0,()=>T(x,L('তোমার জন্মের','Tomar jonmer'),240,64,600));A(.2,()=>T(x,s+L(' আগে',' age'),420,170));A(.6,()=>T(x,q.e.t[G],590,92));A(.9,()=>T(x,when(q.e),680,50,600))}
+ if(q.k==='ev'){const a=age(q.e),n=gap(bms(),q.e.ms).y;A(0,()=>T(x,when(q.e),190,56,600));
+  x.globalAlpha=o;const s=1+.16*(1-out(t/.5));x.save();x.translate(540,470);x.scale(s,s);x.font=`800 350px ${FN}`;const w=x.measureText(a.n).width;x.font=`600 84px ${FN}`;const u=x.measureText(a.u).width,z=-(w+u+26)/2;x.textAlign='left';x.font=`800 350px ${FN}`;x.fillText(a.n,z,0);x.font=`600 84px ${FN}`;x.fillText(a.u,z+w+26,0);x.restore();
+  A(.35,()=>T(x,q.e.t[G],625,96));A(.65,()=>T(x,q.e.l[G],712,52,600));
+  if(q.e.q){const r=Q.find(r=>n<r[0]);A(1.4,()=>T(x,r[1+G][q.i%2],1800,54,600,900))}}
+ x.shadowBlur=0;x.globalAlpha=1}
+function poster(x,t){const o=ease(t/.5);x.fillStyle='rgba(4,33,26,'+.86*o+')';R(x,0,0,1080,1920);x.textBaseline='alphabetic';x.fillStyle='#fff8ea';x.globalAlpha=o;x.textAlign='center';
+ T(x,(B.n?B.n+L(' আর বাংলাদেশ',' ar Bangladesh'):L('আমি আর বাংলাদেশ','Ami ar Bangladesh')),200,96);T(x,comma(gap(bms(),Date.now()).d)+L(' দিন একসাথে',' din ek shathe'),295,60,600);
+ let a=Film.sc.filter(q=>q.k==='ev').map(q=>q.e);const n=Math.min(10,a.length),st=Math.min(150,1290/Math.max(1,n)),y0=430+(1290-st*n)/2*.5;
+ x.fillStyle=red;x.globalAlpha=o;R(x,276,y0-50,8,Math.max(0,st*(n-1))*ease((t-.3)/1.2));
+ a.forEach((e,i)=>{const y=y0+i*st,k=ease((t-.35-i*.13)/.35),g=age(e);x.globalAlpha=k;x.fillStyle=red;O(x,280,y-50,15);x.fillStyle='#fff8ea';x.textAlign='right';T(x,g.n,y-20,86,800,170,238);x.textAlign='left';T(x,e.t[G],y-36,54,800,670,330);x.globalAlpha=k*.85;T(x,N(e.y)+L(', বয়স ',', boyosh ')+g.n+' '+g.u,y+12,40,600,670,330)});
+ x.globalAlpha=ease((t-1.6)/.5);x.textAlign='center';x.fillStyle='#fff8ea';T(x,L('তোমার বয়স কত ছিল?','Tomar boyosh koto chilo?'),SITE?1790:1830,62);if(SITE){x.fillStyle='#ffd98a';T(x,SITE,1862,48,600)}x.globalAlpha=1}
+function draw(x,t){t=Math.min(t,Film.dur-.001);let i=Film.sc.findIndex(q=>t<q.s+q.d);if(i<0)i=Film.sc.length-1;const q=Film.sc[i],nx=Film.sc[i+1]||q,u=t-q.s,k=ease((u-q.d+.8)/.8),w=world(x,t,q,nx,nx===q?0:k);
+ if(q.pic){const inn=out(u/.95),off=ease((u-q.d+.55)/.55);x.save();x.translate(540+(1-inn)*1150-off*1350,H);PIC[q.pic](x,Math.max(0,u-.3));x.restore()}
+ water(x,t);const pa=Film.sc[i-1]?.a??0,a=pa+(q.a-pa)*ease(u/.8);boat(x,q.k==='ev'||q.k==='end'?a:0,t);
+ if(w.rn){x.strokeStyle=`rgba(220,235,235,${.34*w.rn})`;x.lineWidth=3;x.beginPath();for(let j=0;j<90;j++){const px=(rnd(j)*1200+t*-240)%1200,py=(rnd(j+50)*1920+t*1500)%1920;x.moveTo((px+1200)%1200,py);x.lineTo((px+1200)%1200-9,py+52)}x.stroke()}
+ if(q.k==='end')poster(x,u);else lines(x,q,u)}
+
+/* ---------- music made here: soft pad, flute-like tune, hand drum ---------- */
+let Beat=null;
+async function beat(){if(Beat)return Beat;const S=48000,o=new OfflineAudioContext(2,Math.ceil(Film.dur*S),S),m=o.createGain();m.gain.setValueAtTime(.0001,0);m.gain.linearRampToValueAtTime(.62,1);m.gain.setValueAtTime(.62,Film.dur-1.4);m.gain.linearRampToValueAtTime(.0001,Film.dur-.05);m.connect(o.destination);
+ const dl=o.createDelay(1),fb=o.createGain();dl.delayTime.value=.33;fb.gain.value=.34;dl.connect(fb).connect(dl);dl.connect(m);
+ const v=(t,f,d,g,ty,at,fx)=>{const a=o.createOscillator(),e=o.createGain();a.type=ty;a.frequency.value=f;e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+at);e.gain.exponentialRampToValueAtTime(.0008,t+d);a.connect(e);e.connect(m);if(fx){e.connect(dl);const l=o.createOscillator(),lg=o.createGain();l.frequency.value=5.2;lg.gain.value=f*.007;l.connect(lg).connect(a.frequency);l.start(t);l.stop(t+d)}a.start(t);a.stop(t+d)};
+ const D=293.66,h=s=>D*2**(s/12),ch=[[-12,-5,4],[-10,-3,5],[-15,-8,0],[-5,2,7]],tn=[4,7,9,12,9,7,4,2,0,2,4,7,4,2,0,-3],b=.65;
+ for(let i=0,t=.2;t<Film.dur-1;i++,t=.2+i*b){if(i%4===0)for(const s of ch[(i/4|0)%4])v(t,h(s),b*4.3,.085,'triangle',.5);if(i%8!==7)v(t+(i%3===1?b/2:0),h(tn[i%16]),b*1.5,.15,'sine',.07,1);
+  if(i>3){v(t,i%4?120:78,.28,.42,'sine',.004);v(t+b*.5,190,.13,.16,'sine',.003);if(i%2)v(t+b*.75,240,.1,.12,'sine',.003)}}
+ for(const q of Film.sc)if(q.k==='ev')for(const s of[0,7,12])v(q.s+.25,h(s+12),1.5,.07,'sine',.01,1);
+ return Beat=await o.startRendering()}
+
+/* ---------- preview ---------- */
+const X=$('cv').getContext('2d');let now=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,was=0,busy=false,ac,src;
+const hush=()=>{try{src?.stop()}catch{}src=null;$('snd').textContent='শব্দসহ দেখো'},lab=()=>$('play').textContent=playing?'থামাও':'চালাও',paint=()=>{draw(X,now);$('seek').value=now/Film.dur*1000};
+(function tick(t){const d=Math.min(.1,((t||0)-was)/1000);was=t||0;if(!busy&&playing&&Film.sc.length&&!$('cv').hidden){now+=d;if(now>=Film.dur){now=0;hush()}paint()}requestAnimationFrame(tick)})();
+$('play').onclick=()=>{playing=!playing;hush();lab()};$('seek').oninput=e=>{hush();playing=false;lab();now=Math.min(Film.dur-.01,e.target.value/1000*Film.dur);draw(X,now)};
+$('snd').onclick=async()=>{if(src){hush();return}ac??=new AudioContext;ac.resume();const b=await beat();src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start();now=0;playing=true;lab();$('snd').textContent='শব্দ বন্ধ'};
+function fresh(t){hush();now=t||0;$('out').hidden=true;$('out').replaceChildren();$('cv').hidden=$('ctl').hidden=$('mk').hidden=false;paint()}
+function list(){G=+$('lang').value;$('ev').replaceChildren(...lived().map(e=>{const b=document.createElement('button'),n=document.createElement('b'),d=document.createElement('span'),s=document.createElement('small'),a=age(e),u=document.createElement('small');n.textContent=a.n;u.textContent=a.u;n.append(u);d.textContent=e.t[G];s.textContent=when(e);d.append(s);b.append(n,d);b.setAttribute('aria-pressed',On.has(e.i));
+ b.onclick=()=>{if(busy)return;const on=!On.has(e.i);if(on&&On.size>9)return;on?On.add(e.i):On.delete(e.i);b.setAttribute('aria-pressed',on);build();const q=Film.sc.find(q=>q.e===e&&q.k==='ev');fresh(q?q.s+1.6:0)};return b}))}
+for(let i=1;i<32;i++)$('bd').append(new Option(bn(i),i));MB.forEach((m,i)=>$('bm').append(new Option(m,i+1)));for(let y=new Date().getFullYear()-1;y>1934;y--)$('by').append(new Option(bn(y),y));
+$('bd').value=14;$('bm').value=8;$('by').value=2001;
+$('f').onsubmit=e=>{e.preventDefault();if(busy)return;const d=+$('bd').value,m=+$('bm').value,y=+$('by').value,c=new Date(Date.UTC(y,m-1,d));if(c.getUTCDate()!==d){$('err').textContent='এই মাসে এত দিন নেই। তারিখটা ঠিক করো।';$('err').hidden=false;return}$('err').hidden=true;
+ B={d,m,y,n:$('nm').value.trim()};mine=true;G=+$('lang').value;On=auto();build();list();$('what').textContent='তোমার টাইমলাইন';playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;lab();fresh(0);$('st').scrollIntoView({behavior:'smooth',block:'start'})};
+$('lang').onchange=()=>{if(busy)return;list();fresh(now)};
+
+/* ---------- save ---------- */
+const lib=u=>new Promise((y,n)=>{if(window.Mp4Muxer)return y();const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)});
+async function encode(show){if(!window.VideoEncoder)throw Error('none');await lib('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js');
+ const F=30;let cfg;for(const[w,h,c,b]of[[1080,1920,'avc1.640028',4e6],[1080,1920,'avc1.4d0028',4e6],[720,1280,'avc1.42001f',3e6]]){const q={codec:c,width:w,height:h,bitrate:b,framerate:F};if((await VideoEncoder.isConfigSupported(q).catch(()=>({}))).supported){cfg=q;break}}if(!cfg)throw Error('none');
+ const A={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:128000},au=window.AudioEncoder&&(await AudioEncoder.isConfigSupported(A).catch(()=>({}))).supported?await beat().catch(()=>null):null;
+ const mx=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget,fastStart:'in-memory',video:{codec:'avc',width:cfg.width,height:cfg.height},...(au?{audio:{codec:'aac',sampleRate:48000,numberOfChannels:2}}:{})});
+ let bad;const V=new VideoEncoder({output:(c,m)=>mx.addVideoChunk(c,m),error:e=>bad=e});V.configure(cfg);const c=document.createElement('canvas');c.width=cfg.width;c.height=cfg.height;const x=c.getContext('2d');x.scale(cfg.width/1080,cfg.width/1080);const n=Math.ceil(Film.dur*F);
+ for(let i=0;i<n;i++){if(bad)throw bad;draw(x,i/F);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/F),duration:Math.round(1e6/F)});V.encode(f,{keyFrame:i%60===0});f.close();while(V.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(i%6===0){show(i/n);await new Promise(r=>setTimeout(r))}}
+ await V.flush();if(bad)throw bad;
+ if(au){const Z=new AudioEncoder({output:(c,m)=>mx.addAudioChunk(c,m),error:e=>bad=e});Z.configure(A);const a=au.getChannelData(0),b=au.getChannelData(1);for(let i=0;i<a.length;i+=4800){const k=Math.min(4800,a.length-i),d=new Float32Array(k*2);d.set(a.subarray(i,i+k));d.set(b.subarray(i,i+k),k);const q=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});Z.encode(q);q.close()}await Z.flush();if(bad)throw bad}
+ mx.finalize();return new Blob([mx.target.buffer],{type:'video/mp4'})}
+function record(show){return new Promise((y,n)=>{const ty=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder?.isTypeSupported(t));if(!ty||!$('cv').captureStream)return n(Error('none'));const r=new MediaRecorder($('cv').captureStream(30),{mimeType:ty,videoBitsPerSecond:4e6}),d=[];r.ondataavailable=e=>d.push(e.data);r.onstop=()=>y(new Blob(d,{type:ty.split(';')[0]}));r.onerror=n;const s=performance.now();r.start();(function go(){const t=(performance.now()-s)/1000;if(t>=Film.dur)return r.stop();draw(X,t);show(t/Film.dur);requestAnimationFrame(go)})()})}
+const btn=(t,f,p)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(p)b.className='p';return b};
+$('make').onclick=async()=>{if(busy)return;hush();busy=true;const m=$('make'),show=p=>m.textContent=`তৈরি হচ্ছে ${bn(Math.round(p*100))}%`;for(const i of['pick','ctl','f','mk'])$(i).inert=true;show(0);
+ try{await document.fonts.ready;let b;try{b=await encode(show)}catch(e){console.warn(e);b=await record(show)}done(b,'amar-bangladesh.'+(b.type.includes('mp4')?'mp4':'webm'))}catch(e){console.error(e);$('what').textContent='এই ব্রাউজারে ভিডিও বানানো যাচ্ছে না। নতুন Chrome বা Safari তে খোলো।'}
+ busy=false;m.textContent='ভিডিও বানাও';for(const i of['pick','ctl','f','mk'])$(i).inert=false};
+$('img').onclick=()=>{if(busy)return;hush();const c=document.createElement('canvas');c.width=1080;c.height=1920;draw(c.getContext('2d'),Film.dur-.5);c.toBlob(b=>done(b,'amar-bangladesh.png'),'image/png')};
+async function done(b,name){const pic=name.endsWith('png'),u=URL.createObjectURL(b),v=document.createElement(pic?'img':'video'),o=$('out'),msg=document.createElement('p');v.src=u;if(pic){v.alt='তোমার টাইমলাইনের ছবি';v.style.cssText='width:100%;border-radius:18px;display:block'}else{v.controls=v.playsInline=v.loop=true}
+ msg.setAttribute('role','status');msg.textContent=pic?'ছবি তৈরি।':'ভিডিও তৈরি।';window.last=b;o.replaceChildren(v,msg,btn('ফিরে যাও',()=>fresh(0)));o.hidden=false;$('cv').hidden=$('ctl').hidden=$('mk').hidden=true;
+ const hosted=!!window.claude?.use,file=new File([b],name,{type:b.type});if(!hosted&&navigator.canShare?.({files:[file]}))msg.after(btn('শেয়ার করো',()=>navigator.share({files:[file]}).catch(()=>{}),1));
+ const dl=hosted?await claude.use('downloads'):null;if(o.hidden)return;
+ if(dl)msg.after(btn('সেভ করো',async()=>{try{await dl.save({filename:name,data:b});msg.textContent='সেভ হয়েছে।'}catch(e){msg.textContent=e?.code==='host_unavailable'?'এই অ্যাপে সেভ করা যায় না। Chrome এ খুলে সেভ করো।':'সেভ হয়নি। আবার চাপ দাও।'}},1));
+ else if(!hosted)msg.after(btn('সেভ করো',()=>{const a=document.createElement('a');a.href=u;a.download=name;a.click()},1));else msg.textContent='তৈরি, কিন্তু এখান থেকে সেভ করা যাচ্ছে না।'}
+
+On=auto();build();list();lab();paint();
+Promise.all([400,600,800].map(w=>document.fonts.load(w+' 60px "Anek Bangla"','আমার 12'))).then(paint).catch(()=>{});
+window.abt={draw,E,age,lived,PIC,get Film(){return Film}};
+}
+</script></body></html>
