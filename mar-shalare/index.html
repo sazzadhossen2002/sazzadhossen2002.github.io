@@ -1465,11 +1465,11 @@ const OUT=!window.claude;
 /* === UPGRADE: relay ===
    Direct lines fail on many mobile networks. Then both sides meet on a public MQTT server over a normal secure web socket.
    Anyone can listen there, so the topic is a hash and the content is encrypted with a key made from the room code. Only names and moves are ever sent. */
-const RBS=window.TK_RELAY||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-function mqtt(url,sub,on){const te=new TextEncoder(),str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};let w=null,ok=false,dead=false,ping=0,wait=1500;
+const RBS=window.TK_RELAY||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt',/* port 443, for networks that allow nothing else; the login is shiftr.io's published one for its open server */'wss://public.cloud.shiftr.io/#public'];
+function mqtt(url0,sub,on){const[url,who]=url0.split('#'),te=new TextEncoder(),str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};let w=null,ok=false,dead=false,ping=0,wait=1500;
  const pk=(t,...ps)=>{let n=ps.reduce((a,p)=>a+p.length,0);const l=[];do{let d=n&127;n>>=7;if(n)d|=128;l.push(d)}while(n);const u=new Uint8Array(1+l.length+ps.reduce((a,p)=>a+p.length,0));u[0]=t;u.set(l,1);let o=1+l.length;for(const p of ps){u.set(p,o);o+=p.length}return u};
  const open=()=>{if(dead)return;let buf=new Uint8Array(0);try{w=new WebSocket(url,'mqtt')}catch{return}const s=w;s.binaryType='arraybuffer';
-  s.onopen=()=>s.send(pk(16,str('MQTT'),[4,2,0,40],str('ms'+Math.random().toString(36).slice(2,14))));
+  s.onopen=()=>s.send(pk(16,str('MQTT'),[4,who?194:2,0,40],str('ms'+Math.random().toString(36).slice(2,14)),who?[...str(who),...str(who)]:[]));
   s.onmessage=e=>{const a=new Uint8Array(e.data),n=new Uint8Array(buf.length+a.length);n.set(buf);n.set(a,buf.length);buf=n;
    for(;;){let len=0,m=0,i=1,c;do{if(i>=buf.length||i>4)return;c=buf[i++];len|=(c&127)<<m;m+=7}while(c&128);if(len>65536)return s.close();if(buf.length<i+len)return;const t=buf[0]>>4,b=buf.slice(i,i+len);buf=buf.slice(i+len);
     if(t===2){if(b[1])return s.close();s.send(pk(130,[0,1],str(sub),[0]))}else if(t===9){ok=true;wait=1500;clearInterval(ping);ping=setInterval(()=>{if(s.readyState===1)s.send(pk(192))},20000)}else if(t===3){const tl=b[0]<<8|b[1];on(b.slice(2+tl))}}};
