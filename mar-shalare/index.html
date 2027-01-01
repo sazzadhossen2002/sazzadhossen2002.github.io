@@ -1426,7 +1426,7 @@ let warmed=null;function loading(){const e=$('load');if(!V3||flat){e.hidden=true
 let hintT=0;const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),others=(used,n)=>{const p=shuffle(CAST.map((c,i)=>i).filter(i=>!used.includes(i)));while(p.length<n)p.push(Math.random()*7|0);return p.slice(0,n)};
 const demoGame=()=>{G=newGame(...shuffle([0,1,2,3,4,5,6]).slice(0,4));G.intro=0;lastEv=0;brains=G.F.map(mind);for(const v of vis)for(const k in v)delete v[k]};
 function menu(){clearLater();hush();CB.n=0;V3?.reset();leaveNet();for(const b of bubs)b.e.remove();bubs.length=0;tags.length=0;$('tags').replaceChildren();venue=myVenue;joining='';hosting=false;setHash('');mode='menu';mi=0;demoGame();say('',0);show('p-menu')}
-let joining='',hosting=false;const PAGE='https://claude.ai/artifact/9rNDRs2HozZ7cznHcZSRFr',inviteUrl=()=>OUT&&!/^http/.test(location.protocol)?'':(OUT?location.href.split('#')[0]:PAGE)+'#join-'+net.code.toLowerCase();
+let joining='',hosting=false;const PAGE='https://claude.ai/artifact/9rNDRs2HozZ7cznHcZSRFr',inviteUrl=()=>OUT&&!/^http/.test(location.protocol)?'':(OUT?location.href.split(/[?#]/)[0]:PAGE)+'#join-'+net.code.toLowerCase();
 const setHash=h=>{try{if(location.hash.slice(1)!==h)location.hash=h}catch{}};
 function pick(w){want=w;picking=0;$('lvl0').hidden=!(w==='quick'||w==='title'||w==='group');$('crew0').hidden=w!=='group';$('nm').value=myName;cast();show('p-pick')}
 function cast(keep){const nm0=$('nm').value;const second=picking===1,cur=second?foe:me;
@@ -1466,17 +1466,17 @@ function p2p(){
  const load=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
  return load().then(()=>({p2p:true,presence:async()=>{},peers:()=>[],onPeers:()=>()=>{},
   join:(name,host)=>new Promise((ok,no)=>{
-   const id='turnbuckle-kings-'+name,peer=host?new Peer(id,window.TK_PEER):new Peer(window.TK_PEER),cs=new Map(),hs=new Set();let mine={},seq=0,live=false,dead=false;
+   const id='turnbuckle-kings-'+name,peer=host?new Peer(id,window.TK_PEER):new Peer(window.TK_PEER),cs=new Map(),hs=new Set();let mine={},seq=0,live=false,dead=false,gone=false;
    const fire=()=>{for(const h of[...hs])h()},send=c=>{if(c.open)c.send({q:++seq,s:mine})};
    const drop=k=>{if(cs.delete(k))fire()};
    const wire=c=>{const e={c,q:0,at:Date.now(),p:null};c.on('open',()=>{cs.set(c.peer,e);send(c)});c.on('data',d=>{if(!d||typeof d!=='object'||!(d.q>e.q)||!d.s||typeof d.s!=='object')return;e.q=d.q;e.at=Date.now();e.p={peer:c.peer,sameTab:false,presence:d.s};fire()});c.on('close',()=>drop(c.peer));c.on('error',()=>drop(c.peer))};
    const beat=setInterval(()=>{for(const[k,e]of cs){send(e.c);if(Date.now()-e.at>9000){e.c.close();drop(k)}}},400);
    const quit=()=>{if(dead)return;dead=true;clearInterval(beat);hs.clear();peer.destroy()};
    const late=setTimeout(()=>{if(!live){quit();no(Error('timeout'))}},12000);
-   peer.on('open',()=>{live=true;clearTimeout(late);if(host)peer.on('connection',wire);else wire(peer.connect(id,{reliable:false,serialization:'json'}));
-    ok({presence:async p=>{mine={...mine,...p};if(!dead)for(const e of cs.values())send(e.c)},peers:()=>[{peer:peer.id,sameTab:true,presence:mine},...[...cs.values()].filter(e=>e.p).map(e=>e.p)],onPeers:h=>{hs.add(h);queueMicrotask(h);return()=>hs.delete(h)},leave:async()=>quit()})});
+   peer.on('open',()=>{live=true;clearTimeout(late);if(host)peer.on('connection',wire);else{const go=()=>wire(peer.connect(id,{reliable:false,serialization:'json'}));go();/* slow networks get a second and a third try */for(const ms of[8000,16000])setTimeout(()=>{if(!dead&&!cs.size&&!peer.destroyed&&!peer.disconnected)go()},ms)}
+    ok({presence:async p=>{mine={...mine,...p};if(!dead)for(const e of cs.values())send(e.c)},peers:()=>[{peer:peer.id,sameTab:true,presence:mine},...[...cs.values()].filter(e=>e.p).map(e=>e.p)],onPeers:h=>{hs.add(h);queueMicrotask(h);return()=>hs.delete(h)},gone:()=>gone,leave:async()=>quit()})});
    peer.on('disconnected',()=>{if(!dead)setTimeout(()=>!dead&&!peer.destroyed&&peer.reconnect(),1500)});
-   peer.on('error',e=>{if(!live){clearTimeout(late);quit();no(e)}})})}))}
+   peer.on('error',e=>{if(e.type==='peer-unavailable')gone=true;if(!live){clearTimeout(late);quit();no(e)}})})}))}
 let roomP=null;const getRoom=()=>roomP||=(async()=>{try{return OUT?await p2p():await window.claude.use('room')||null}catch{return null}})();
 const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):a;
 function leaveNet(){for(const f of net.off)f();net.off=[];const r=net.r;net.r=null;r?.leave().catch(()=>{});net.room?.presence({open:null,c:null}).catch(()=>{});net.host=net.watch=false;net.pl=[];net.tx=[];net.sig='';net.hostPeer=null;net.lastG=null;net.lastN=-1;net.code=''}
@@ -1508,7 +1508,7 @@ async function enter(code,host){
      if(Array.isArray(q.tx)&&q.tx[0]!==net.tx[i]?.[0]){net.tx[i]=[num(q.tx[0],0,1e6),num(q.tx[1],0,3)|0];shout(i,net.tx[i][1])}});
    const sig=ps.map(p=>p.peer+p.presence.c+p.presence.nm).join();if(sig!==net.sig){net.sig=sig;roster()}},lost));roster();
  }else{$('netmsg').textContent=code+' রুম খুঁজতেছি…';r.presence({h:0,c:me,nm:myName});
-  const nobody=setTimeout(()=>{if(net.r===r&&mode==='menu'&&!net.hostPeer)$('netmsg').textContent=code+' রুমে কেউ নাই। কোডটা আবার দেখ, নাইলে নিজে রুম খোল।'},7000);net.off.push(()=>clearTimeout(nobody));net.hostPeer=null;
+  const nobody=setTimeout(()=>{if(net.r===r&&mode==='menu'&&!net.hostPeer)$('netmsg').textContent=r.gone&&!r.gone()?'লাইন লাগতে সময় নিতাছে, আরেকটু খাড়া…':code+' রুমে কেউ নাই। কোডটা আবার দেখ, নাইলে নিজে রুম খোল।'},7000),stuck=setTimeout(()=>{if(net.r===r&&mode==='menu'&&!net.hostPeer)$('netmsg').textContent=r.gone&&!r.gone()?'রুম আছে, কিন্তু তোগো নেট সরাসরি লাইন দিতেছে না। মোবাইল ডাটা ছাইড়া WiFi দিয়া দেখ, নাইলে আরেকজনরে রুম খুলতে ক।':code+' রুমে কেউ নাই। কোডটা আবার দেখ, নাইলে নিজে রুম খোল।'},25000);net.off.push(()=>{clearTimeout(nobody);clearTimeout(stuck)});net.hostPeer=null;
   net.off.push(r.onPeers(()=>{const p=net.hostPeer?r.peers().find(p=>p.peer===net.hostPeer):r.peers().find(p=>!p.sameTab&&p.presence.h===1);if(!p){if(net.hostPeer)lost();return}
    net.hostPeer=p.peer;const s=p.presence.st;
    if(mode!=='guest'&&(!s||!(s.n>net.lastN))){$('netmsg').textContent='রুমে ঢুকছস! '+(clean(p.presence.nm)||'দোস্ত')+' শুরু করলেই খেলা।';$('mycode').textContent=code;$('waitui').hidden=false;$('hostctl').hidden=$('sharebox').hidden=true;drawRoster(Array.isArray(p.presence.ls)?p.presence.ls.slice(0,7):[])}
