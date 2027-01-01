@@ -189,7 +189,7 @@ const Zm=262;
 const newGame=(...cs)=>{const n=cs.length,F=n===2?[mk(cs[0],330,0,1,0),mk(cs[1],630,0,-1,0)]:cs.map((c,i)=>{const a=PI+i/n*PI*2;return mk(c,480+Math.cos(a)*250,Math.sin(a)*165,-Math.cos(a),-Math.sin(a))});
  return{F,pr:[],t:0,clock:(n>2?180:120)*60,fz:0,over:null,ev:[],eid:0,seen:F.map(pad),intro:n>2?150:120,no:0}};
 const ev=(G,k,x=0,y=0,z=0,i=-1)=>{G.ev.push([++G.eid,k,Math.round(x),Math.round(y),Math.round(z),i]);if(G.ev.length>12)G.ev.shift()};
-const set=(m,s,k='')=>{m.s=s;m.t=0;m.k=k;m.h=0},stun=(m,n,k='')=>{set(m,'stun',k);m.sn=n};/* sn: stun length in ticks, k: 'hook' picks the side-snap reaction */
+const set=(m,s,k='')=>{m.s=s;m.t=0;m.k=k;m.h=0},stun=(m,n,k='')=>{set(m,'stun',k);m.sn=n;m.y=0/* a hit in the first moment of a jump must bring the feet back down */};/* sn: stun length in ticks, k: 'hook' picks the side-snap reaction */
 const onMat=m=>m.s==='down',alive=m=>!m.out,GRD={idle:1,run:1,block:1,atk:1,grab:1,stun:1},HIT={...GRD,air:1,slam:1,pin:1,clinch:1,clinched:1};
 function hurt(G,m,o,d){o.hp=clamp(o.hp-d,0,100);m.mp=clamp(m.mp+d*1.7*(CAST[m.c].gain||1),0,100);m.en=clamp(m.en+d,0,100);o.mp=clamp(o.mp+d*.9*(CAST[o.c].gain||1),0,100)}
 function knock(m,vx,vz,k=''){set(m,'fall',k);m.vx=vx;m.vz=vz;m.vy=k==='crumple'?.4:k==='heavy'?4.4:3.3;m.dn=Math.round(62+(100-m.hp)*.85)}
@@ -217,9 +217,9 @@ function solid(G){const F=G.F,N=F.length;for(let i=0;i<N;i++){const m=F[i];m.x=c
   if(wa){shove(G,i,-nx*k,-nz*k);if(wb&&(LFT.x||LFT.z))shove(G,j,-LFT.x,-LFT.z)}if(wb){shove(G,j,nx*k,nz*k);if(wa&&(LFT.x||LFT.z))shove(G,i,-LFT.x,-LFT.z)}}
   if(!any)break}
  /* overlaps left by a state change (landing, standing up) ease out over a few ticks instead of popping */
- for(let i=0;i<N;i++){const m=F[i],x=m.x-SX[i],z=m.z-SZ[i],d=Math.hypot(x,z),cap=GRD[m.s]&&m.t>6?16:6;if(d>cap&&m.s!=='clinch'&&m.s!=='clinched'){m.x=SX[i]+x/d*cap;m.z=SZ[i]+z/d*cap}m.x=clamp(m.x,L,R);m.z=clamp(m.z,-Zm,Zm)}}
+ for(let i=0;i<N;i++){const m=F[i],x=m.x-SX[i],z=m.z-SZ[i],d=Math.hypot(x,z),cap=GRD[m.s]&&m.t>6?16:6;if(d>cap&&m.s!=='clinch'&&m.s!=='clinched'){m.x=SX[i]+x/d*cap;m.z=SZ[i]+z/d*cap}else if(m.s==='clinch'&&d>14&&F[m.v]){/* a locked pair shoved by a crowd moves together, no faster than one body */const q=F[m.v],ex=x-x/d*14,ez=z-z/d*14;m.x-=ex;m.z-=ez;q.x-=ex;q.z-=ez}m.x=clamp(m.x,L,R);m.z=clamp(m.z,-Zm,Zm)}}
 /* the pinner kneels beside the ribs, facing across the chest, on whichever side they came from */
-function pinSpot(m,o,first){const px=-o.dz,pz=o.dx,D=54;if(first){let s=(m.x-o.x)*px+(m.z-o.z)*pz>=0?1:-1;const tx=o.x+px*s*D,tz=o.z+pz*s*D;if(tx<L||tx>R||Math.abs(tz)>Zm)s=-s;m.h=s;m.dx=-px*s;m.dz=-pz*s;if(Math.abs(m.dx)>.12)m.f=m.dx<0?-1:1}const k=first?.25:.34;m.x=lerp(m.x,clamp(o.x+px*m.h*D-o.dx*20,L,R),k);m.z=lerp(m.z,clamp(o.z+pz*m.h*D-o.dz*20,-Zm,Zm),k)}
+function pinSpot(m,o,first){const px=-o.dz,pz=o.dx,D=54;if(first){let s=(m.x-o.x)*px+(m.z-o.z)*pz>=0?1:-1;const tx=o.x+px*s*D,tz=o.z+pz*s*D;if(tx<L||tx>R||Math.abs(tz)>Zm)s=-s;m.h=s;m.dx=-px*s;m.dz=-pz*s;if(Math.abs(m.dx)>.12)m.f=m.dx<0?-1:1}const k=first?.25:.34;m.x=toward(m.x,lerp(m.x,clamp(o.x+px*m.h*D-o.dx*20,L,R),k),13);m.z=toward(m.z,lerp(m.z,clamp(o.z+pz*m.h*D-o.dz*20,-Zm,Zm),k),13)}
 /* === END UPGRADE: solid-bodies === */
 function step(G,C){
  G.t++;const F=G.F,N=F.length,mash=F.map(()=>0),press=F.map(()=>[]);
@@ -250,7 +250,8 @@ function shots(G){const F=G.F,N=F.length,P=G.pr;if(G.over){P.length=0;return}
   if(end)P.splice(a,1)}}
 /* === END UPGRADE: power-shot === */
 function fallen(G,i,by,how){const v=G.F[i];v.out=++G.no;v.t=0;const left=G.F.filter(alive);if(left.length>1){G.fz=8;ev(G,'out',v.x,20,v.z,i);const m=G.F[by];if(m&&(m.s==='pin'||m.s==='idle'))set(m,'idle')}else{end(G,G.F.findIndex(alive),how);G.fz=22}}
-function end(G,w,how){G.over={w,how,t:G.t};ev(G,'end',0,0,0,w);G.F.forEach((m,i)=>{if(m.out)return;m.pn=null;if(m.s==='pinned'||m.s==='held'||m.s==='clinched'){m.y=0;set(m,'up')}else if(m.s!=='slam'&&m.s!=='fin'&&m.s!=='pin'){m.y=0;set(m,i===w?'win':'idle')}})}
+function end(G,w,how){G.over={w,how,t:G.t};ev(G,'end',0,0,0,w);G.F.forEach((m,i)=>{if(m.out)return;m.pn=null;if(m.s==='pinned'||m.s==='held'||m.s==='clinched'){m.y=0;set(m,'up')}else if(m.s!=='slam'&&m.s!=='fin'&&m.s!=='pin'&&m.s!=='air'&&!(m.s==='atk'&&m.y>0)){m.y=0;set(m,i===w?'win':'idle')}})}
+const toward=(v,to,k)=>v+clamp(to-v,-k,k);/* moves inside the ropes in steps, never in one jump */
 const w0=c=>(c.r|0)!==(c.l|0);
 const FINMISS=28;/* a finisher costs the full bar only when it lands */
 function act(G,i,c,mash){
@@ -260,7 +261,7 @@ function act(G,i,c,mash){
  const take=k=>m.buf===k&&(m.buf='',m.bt=0,true),face=()=>{if(o!==m&&dist>4){m.dx=rx/dist;m.dz=rz/dist;if(Math.abs(m.dx)>.12)m.f=m.dx<0?-1:1}},go=v=>{m.x+=m.dx*v;m.z+=m.dz*v},adv=v=>{if(o!==m&&!isFlat(o)&&Math.abs(o.y-m.y)<CLEAR){const al=rx*m.dx+rz*m.dz,la=Math.abs(rx*m.dz-rz*m.dx),s=gapOf(m,o)+3;if(al>0&&la<s)v=Math.min(v,Math.max(0,al-Math.sqrt(s*s-la*la)))}go(v)};
  let ix=(c.r|0)-(c.l|0),iz=(c.d|0)-(c.u|0);/* left and right alone also drift onto the rival's line, so the depth keys are optional */if(ix&&!iz&&o!==m&&Math.abs(rz)>14)iz=clamp(rz/70,-.75,.75);{const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}}
  const each=(r,w,f)=>{F.forEach((q,j)=>{if(q===m||q.out||q.s==='gone'||q.inv)return;const x=q.x-m.x,z=q.z-m.z,al=x*m.dx+z*m.dz,pp=Math.abs(x*m.dz-z*m.dx);if(al>-30&&al<r+gapOf(m,q)-REACH0&&pp<w)f(q,j,al)})};
- const flurry=()=>{face();m.y=0;m.fl=FLURRY.length-1;set(m,'atk',FLURRY[0]);ev(G,'swing',m.x,100,m.z)};
+ const flurry=()=>{face();m.fl=FLURRY.length-1;set(m,'atk',FLURRY[0]);ev(G,'swing',m.x,100,m.z)};
  switch(m.s){
  case'idle':case'run':case'block':{
   if(G.over){if(m.s!=='idle')set(m,'idle');if(G.over.w===i&&G.t-G.over.t>10)set(m,'win',String((m.c+G.no)%3));break}
@@ -294,6 +295,7 @@ function act(G,i,c,mash){
   if(m.k==='shot'){if(m.t===5&&!G.over){const v=10+5*m.pw;m.en=0;G.pr.push({r:210+640*m.pw,x:m.x+m.dx*50,y:98,z:m.z+m.dz*50,vx:m.dx*v,vz:m.dz*v,i,p:m.pw,t:0});ev(G,'shot',m.x+m.dx*50,98,m.z+m.dz*50,i);m.x-=m.dx*(4+8*m.pw);m.z-=m.dz*(4+8*m.pw)}if(m.t>=24)set(m,'idle');break}
   const A=ATT[m.k],air=m.k==='dk'||m.k==='splash';
   /* the second button of a two-button press lands a moment after the first */if(m.t<9&&!m.fl&&!air&&!m.h&&take('e')){flurry();break}
+  if(!air&&m.y>0)m.y=Math.max(0,m.y-6.5);
   if(air){m.x+=m.vx;m.z+=m.vz;m.y+=m.vy;m.vy-=.6}else if(m.k==='lariat')adv(7*S.spd*(m.t<18?1:.3));else if(m.t<A.a&&m.k!=='stomp')adv(2.4);
   if(m.t>=A.a&&m.t<=A.z&&!G.over)each(A.r*(S.long?1.12:1),A.low?62:m.k==='lariat'||m.k==='spin'?64:44,(q,j)=>{
    if(m.h>>j&1)return;const low=onMat(q);if(A.low?!low||(m.k==='splash'&&m.y>=34):Math.abs(q.y-m.y)>=85||!HIT[q.s]||(q.s==='grab'&&q.k==='fin'))return;const dk=q.s==='block'&&q.k==='duck';if(dk&&HIGH[m.k])return;
@@ -308,22 +310,22 @@ function act(G,i,c,mash){
   if(m.t>=a&&m.t<=z&&!G.over){let got=-1,bd=1e9;each(r,56,(q,j,al)=>{if(q.y<40&&GRD[q.s]&&al<bd){bd=al;got=j}});
    if(got>=0){const q=F[got];
     if(q.s==='grab'&&q.k!=='fin'&&!f&&q.t>=8){for(const p of[m,q]){const ax=p.dx,az=p.dz;stun(p,20);p.vx=-ax*6;p.vz=-az*6}ev(G,'block',(m.x+q.x)/2,120,(m.z+q.z)/2,i)}
-    else{q.y=0;q.by=i;if(q.s==='grab'&&q.k==='fin')q.mp=Math.max(0,q.mp-FINMISS);if(f)m.mp=0;set(q,f?'held':'clinched');m.v=got;set(m,f?'fin':'clinch');m.ck=0;q.ck=0;q.dx=-m.dx;q.dz=-m.dz;q.f=-m.f;ev(G,'grab',q.x,110,q.z,got)}break}}
+    else{q.by=i;{const X=q.x-m.x,Z=q.z-m.z,D=Math.hypot(X,Z);if(D>4){m.dx=X/D;m.dz=Z/D;if(Math.abs(m.dx)>.12)m.f=m.dx<0?-1:1}}if(f)q.y=0;if(q.s==='grab'&&q.k==='fin')q.mp=Math.max(0,q.mp-FINMISS);if(f)m.mp=0;set(q,f?'held':'clinched');m.v=got;set(m,f?'fin':'clinch');m.ck=0;q.ck=0;q.dx=-m.dx;q.dz=-m.dz;q.f=-m.f;ev(G,'grab',q.x,110,q.z,got)}break}}
   if(m.t>(f?44:32)){if(f)m.mp=Math.max(0,m.mp-FINMISS);set(m,'idle')}break}
  case'clinch':{const q=F[m.v];if(!q||q.s!=='clinched'){m.v=-1;set(m,'idle');break}
-  m.ck+=mash;const push=clamp((m.ck-q.ck)*.12+Math.sin(m.t*.21)*.35,-1.3,1.3);m.x=clamp(m.x+m.dx*push,L+40,R-40);m.z=clamp(m.z+m.dz*push,-Zm+40,Zm-40);{const h=Math.max(holdOf(m,q),Math.hypot(q.x-m.x,q.z-m.z)-5);q.x=m.x+m.dx*h;q.z=m.z+m.dz*h}q.dx=-m.dx;q.dz=-m.dz;q.f=-m.f;q.y=0;
+  m.ck+=mash;const push=clamp((m.ck-q.ck)*.12+Math.sin(m.t*.21)*.35,-1.3,1.3);m.x+=m.dx*push;m.z+=m.dz*push;m.x=toward(m.x,clamp(m.x,L+40,R-40),6);m.z=toward(m.z,clamp(m.z,-Zm+40,Zm-40),6);{const h=Math.max(holdOf(m,q),Math.hypot(q.x-m.x,q.z-m.z)-5);q.x=m.x+m.dx*h;q.z=m.z+m.dz*h}q.dx=-m.dx;q.dz=-m.dz;q.f=-m.f;q.y=Math.max(0,q.y-6);m.y=Math.max(0,m.y-6);
   if(m.t>=50){let a=m,b=q,bi=m.v,ai=i;if(q.ck>m.ck+S.grip*.5){a=q;b=m;ai=m.v;bi=i;m.v=-1;ev(G,'turn',m.x,110,m.z,ai)}
    const kind=String((a.c+G.t)%3);a.v=bi;set(a,'slam',kind);set(b,'held',kind);b.by=ai;if(kind==='0'){a.dx=-a.dx;a.dz=-a.dz;a.f=-a.f}}break}
  case'clinched':m.ck=(m.ck||0)+mash;break;
  case'slam':{const q=F[m.v],t=m.t,K=m.k,hitT=K==='2'?27:32;
-  if(q&&q.s==='held'){m.x=clamp(m.x,L+80,R-80);m.z=clamp(m.z,-Zm+50,Zm-50);const hd=holdOf(m,q);let u,h;
+  if(q&&q.s==='held'){m.x=toward(m.x,clamp(m.x,L+80,R-80),7);m.z=toward(m.z,clamp(m.z,-Zm+50,Zm-50),7);const hd=holdOf(m,q);let u,h;
    if(K==='0'){const p=clamp((t-8)/24,0,1);u=lerp(-hd,86,p*p*(3-2*p));h=Math.sin(p*PI)*84*(1-p*.15)}        /* hip throw over the back */
    else if(K==='1'){const p=clamp((t-7)/25,0,1);u=lerp(hd,-104,p*p*(3-2*p));h=Math.sin(Math.pow(p,.85)*PI)*108}   /* suplex */
    else{const p=clamp((t-6)/21,0,1);if(t>4&&t<27)go(3.3);u=lerp(hd,66,p);h=Math.sin(p*PI)*34}                    /* double-leg takedown */
    q.x=m.x+m.dx*u;q.z=m.z+m.dz*u;q.y=Math.max(0,h);
    if(t===hitT){q.y=0;hurt(G,m,q,(K==='2'?11:14)*S.grip*(.7+.3*S.pow));set(q,'down');if(K==='2'){q.dx=-m.dx;q.dz=-m.dz}q.dn=Math.round(66+(100-q.hp)*.9);G.fz=N>2?3:5;const j=m.v;m.v=-1;ev(G,'slam',q.x,8,q.z,j)}}
   if(t>=60){m.v=-1;set(m,'idle')}break}
- case'fin':{const t=m.t,q=F[m.v];m.x=clamp(m.x,L+80,R-80);m.z=clamp(m.z,-Zm+50,Zm-50);let u=0,h=0;
+ case'fin':{const t=m.t,q=F[m.v];m.x=toward(m.x,clamp(m.x,L+80,R-80),7);m.z=toward(m.z,clamp(m.z,-Zm+50,Zm-50),7);let u=0,h=0;
   if(t<24){const e=t/24;u=lerp(q?holdOf(m,q):72,4,e);h=150*e}else if(t<46){h=150;u=4;m.x+=m.dx*Math.sin(t*.5)*.9;m.z+=m.dz*Math.sin(t*.5)*.9}else if(t<64){const p=(t-46)/18;m.y=Math.sin(p*PI)*30;h=m.y+150*(1-p*p*p);u=lerp(4,LANDU,p*p)}
   if(q&&q.s==='held'){q.x=m.x+m.dx*(t<64?u:LANDU);q.z=m.z+m.dz*(t<64?u:LANDU);q.y=h;
    if(t===64){q.y=0;hurt(G,m,q,29*(.6+.4*Math.max(S.pow,S.grip)));set(q,'down');q.dn=Math.round(105+(100-q.hp)*.9);G.fz=N>2?9:16;const j=m.v;ev(G,'fin',q.x,8,q.z,j);
@@ -335,7 +337,7 @@ function act(G,i,c,mash){
   if(m.y<=0&&m.vy<0){m.y=0;m.fly=0;const k=m.k;set(m,'down',k);ev(G,'thud',m.x,0,m.z)}break;
  case'down':if(G.over||m.out)break;m.dn-=1+mash*4;if(m.dn<=0&&m.t>28){set(m,'up');m.inv=34}break;
  case'up':if(m.t>=(m.k==='dk'||m.k==='splash'?20:24))set(m,'idle');break;
- case'pin':if(m.pn&&m.t<16&&F[m.v])pinSpot(m,F[m.v]);if(G.over&&G.t-G.over.t>50)set(m,i===G.over.w?'win':'idle',String(m.c%3));break;
+ case'pin':if(m.pn&&m.t<20&&F[m.v])pinSpot(m,F[m.v]);if(G.over&&G.t-G.over.t>50)set(m,i===G.over.w?'win':'idle',String(m.c%3));break;
  }}
 
 /* ---------- computer players ---------- */
@@ -736,7 +738,7 @@ function make3D(){
   print:'vec2 g=fract(vec2(atan(vB.z,vB.x)*1.9,vB.y*15.))-.5;float r=length(g);k=mix(k,c2,smoothstep(.16,.12,r)*.9);k=mix(k,c3,smoothstep(.055,.03,r));k=mix(k,c2,step(vB.y,-.325)*step(.25,fract(atan(vB.z,vB.x)*9.)));k=mix(k,c2,step(abs(vB.z),.018)*step(0.,vB.x)*step(.22,vB.y));',
   print2:'k=mix(k,c2,step(.8,fract((vB.y*.8+vB.z*.6)*26.)));',rib:'k*=.93+.07*sin(atan(vB.z,vB.x)*120.);k=mix(k,c2,step(vB.y,-.035));',
   short:'k=mix(k,c2,step(abs(vB.x),.011)*step(.08,abs(vB.z)));k=mix(k,c2,step(.05,vB.y));',shoe:'k=mix(k,c3,step(vB.y,-.846));k=mix(k,c2,step(abs(fract((vB.x+vB.y*.6)*26.)-.5),.13)*step(vB.y,-.79)*step(-.838,vB.y)*step(vB.x,.075)*step(-.01,vB.x));'};
- function cloth([t,a,b,c],ro=.86,sk=0,tuck=0){const sw={value:new X.Vector3()},fw={value:0},fl={value:new X.Vector2()},rim={value:new X.Color(0,0,0)},di3={value:0},sw3={value:0};const m=new X.MeshStandardMaterial({color:0xffffff,vertexColors:true,skinning:true,roughness:ro,envMapIntensity:.3,side:X.DoubleSide});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{sw,fw,fl,rim,dirt:di3,uSweat:sw3,uDirtC:DIRTC,c1:{value:col(a)},c2:{value:col(b)},c3:{value:col(c)}});s.vertexShader='varying vec3 vB;uniform vec3 sw;uniform float fw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;'+(sk===1?'transformed+=sw*1.5*smoothstep(.44,.2,position.y)*step(.09,position.x);':sk===2?'{float h=smoothstep(-.08,-.52,position.y);transformed+=sw*h;transformed.x+=sin(atan(position.z,position.x)*3.+sw.x*50.)*sw.x*.5*h;transformed.xz*=1.+fw*h*(1.+.18*sin(atan(position.z,position.x)*7.));transformed.y+=fw*h*.14;}':''));s.fragmentShader='varying vec3 vB;uniform vec3 c1,c2,c3,uDirtC,rim;uniform vec2 fl;uniform float dirt,uSweat;\n'+NOISE_GLSL+'float fold(vec3 p){float w=vn3(p*5.)*2.2,a=vn3(vec3(p.x*13.+w,p.y*4.5+w,p.z*13.)),b=vn3(vec3(p.x*9.-p.y*16.+w,p.y*7.,p.z*9.));return (1.-abs(a*2.-1.))*.0075+(1.-abs(b*2.-1.))*.0055+vn3(p*420.)*.00035;}\n'+s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float h=fold(vB);vec3 X0=dFdx(-vViewPosition),Y0=dFdy(-vViewPosition),R1=cross(Y0,normal),R2=cross(normal,X0);float dt=dot(X0,R1);if(abs(dt)>1e-12){vec3 gr=sign(dt)*(dFdx(h)*R1+dFdy(h)*R2);normal=normalize(abs(dt)*normal-clamp(gr/abs(dt),-1.2,1.2)*abs(dt));}}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float rv=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);float fy=vB.y-fl.y;totalEmissiveRadiance+=rim*rv*rv*rv*.4+vec3(1.,.9,.74)*fl.x*exp(-fy*fy*16.);}').replace('#include <color_fragment>',`${tuck?'if(vB.y>-.27&&vB.y<.05)discard;':''}vec3 k=c1;${PAT[t]}float dn=sin(vB.x*31.+vB.y*17.)*sin(vB.z*29.-vB.y*23.)*.5+sin(vB.y*71.+vB.z*53.)*sin(vB.x*67.)*.3+.45;float wv=sin(vB.y*1500.)*sin((vB.x+vB.z)*1500.)*.035+sin(vB.y*37.+vB.x*23.+sin(vB.z*31.))*.03;diffuseColor.rgb*=k*vColor*(1.+wv);diffuseColor.rgb*=.66+fold(vB)*44.;float damp=uSweat*smoothstep(.1,.36,vB.y)*smoothstep(.62,.3,abs(vB.z)*1.5+abs(dn-.45)*.5);diffuseColor.rgb*=1.-damp*.3;diffuseColor.rgb=mix(diffuseColor.rgb,uDirtC*vColor,dirt*smoothstep(.3,.95,dn)*.8);`)};m.userData.sw=sk?sw:null;m.userData.fw=sk?fw:null;m.userData.fl=fl;m.userData.rim=rim;m.userData.di=di3;m.userData.swt=sw3;m.customProgramCacheKey=()=>'cloth'+t+sk+tuck;return m}
+ function cloth([t,a,b,c],ro=.86,sk=0,tuck=0){const sw={value:new X.Vector3()},fw={value:0},fl={value:new X.Vector2()},rim={value:new X.Color(0,0,0)},di3={value:0},sw3={value:0};const m=new X.MeshStandardMaterial({color:0xffffff,vertexColors:true,skinning:true,roughness:ro,envMapIntensity:.3,side:X.DoubleSide});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{sw,fw,fl,rim,dirt:di3,uSweat:sw3,uDirtC:DIRTC,c1:{value:col(a)},c2:{value:col(b)},c3:{value:col(c)}});s.vertexShader='varying vec3 vB;uniform vec3 sw;uniform float fw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;'+(sk===1?'transformed+=sw*1.5*smoothstep(.44,.2,position.y)*step(.09,position.x);':sk===2?'{float h=smoothstep(-.08,-.52,position.y);transformed+=sw*h;transformed.x+=sin(atan(position.z,position.x)*3.+sw.x*50.)*sw.x*.5*h;transformed.xz*=1.+fw*h*(1.+.18*sin(atan(position.z,position.x)*7.));transformed.y+=fw*h*.14;}':''));s.fragmentShader='varying vec3 vB;uniform vec3 c1,c2,c3,uDirtC,rim;uniform vec2 fl;uniform float dirt,uSweat;\n'+NOISE_GLSL+'float fold(vec3 p,float nr){float w=vn3(p*5.)*2.2,a=vn3(vec3(p.x*13.+w,p.y*4.5+w,p.z*13.)),b=vn3(vec3(p.x*9.-p.y*16.+w,p.y*7.,p.z*9.));return (1.-abs(a*2.-1.))*.0075+(1.-abs(b*2.-1.))*.0055+vn3(p*420.)*.00035*nr;}\n'+s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float lv=length(vViewPosition),h=fold(vB,1.-smoothstep(1.2,3.,lv))*mix(1.,.45,smoothstep(4.,10.,lv));vec3 X0=dFdx(-vViewPosition),Y0=dFdy(-vViewPosition),R1=cross(Y0,normal),R2=cross(normal,X0);float dt=dot(X0,R1);if(abs(dt)>1e-12){vec3 gr=sign(dt)*(dFdx(h)*R1+dFdy(h)*R2);normal=normalize(abs(dt)*normal-clamp(gr/abs(dt),-1.2,1.2)*abs(dt));}}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float rv=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);float fy=vB.y-fl.y;totalEmissiveRadiance+=rim*rv*rv*rv*.4+vec3(1.,.9,.74)*fl.x*exp(-fy*fy*16.);}').replace('#include <color_fragment>',`${tuck?'if(vB.y>-.27&&vB.y<.05)discard;':''}vec3 k=c1;${PAT[t]}float dn=sin(vB.x*31.+vB.y*17.)*sin(vB.z*29.-vB.y*23.)*.5+sin(vB.y*71.+vB.z*53.)*sin(vB.x*67.)*.3+.45;float wv=sin(vB.y*1500.)*sin((vB.x+vB.z)*1500.)*.035+sin(vB.y*37.+vB.x*23.+sin(vB.z*31.))*.03;diffuseColor.rgb*=k*vColor*(1.+wv);diffuseColor.rgb*=.66+fold(vB,0.)*44.;float damp=uSweat*smoothstep(.1,.36,vB.y)*smoothstep(.62,.3,abs(vB.z)*1.5+abs(dn-.45)*.5);diffuseColor.rgb*=1.-damp*.3;diffuseColor.rgb=mix(diffuseColor.rgb,uDirtC*vColor,dirt*smoothstep(.3,.95,dn)*.8);`)};m.userData.sw=sk?sw:null;m.userData.fw=sk?fw:null;m.userData.fl=fl;m.userData.rim=rim;m.userData.di=di3;m.userData.swt=sw3;m.customProgramCacheKey=()=>'cloth'+t+sk+tuck;return m}
  /* === UPGRADE: body-measure === */
  /* half-width across the shoulders and torso depth, read off the finished meshes, in sim units (1 unit = 1 cm) */
  function mass(ch){const G=geos(ch),k=CAST[ch].sz*108;let sh=0,fr=0,bk=0,hip=0;for(const g of[G.skin,G.top]){if(!g)continue;const a=g.attributes.position.array;for(let i=0;i<a.length;i+=3){const x=a[i],y=a[i+1],z=Math.abs(a[i+2]);if(y>.45&&y<.52)sh=Math.max(sh,z);if(y>.2&&y<.42&&z<.1){fr=Math.max(fr,x);bk=Math.max(bk,-x)}if(y>.05&&y<.14&&z<.24)hip=Math.max(hip,z)}}return{shoulder:sh*k,chest:fr*k,back:bk*k,hip:hip*k}}
@@ -1458,7 +1460,7 @@ const A=Array.from({length:7},pad),held={};let mi=0;
 const K1={Space:'p',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',KeyQ:'b',KeyF:'s',KeyG:'g',KeyH:'x',KeyE:'f',KeyR:'e',KeyT:'k'},K1t={...K1,KeyW:'j',KeyS:'c'},K2={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'c',ArrowUp:'j',KeyJ:'s',KeyK:'g',KeyL:'x',KeyI:'b',KeyU:'f',KeyO:'e',KeyP:'k',Enter:'p'},K2t=K2;
 const TAP=[{k:'',t:0},{k:'',t:0}];
 const hit=(p,k,d)=>{if(k==='p'){if(d&&!A[p].p)A[p].q=(A[p].q+1)%1000;A[p].p=d?1:0}else if('lrudbc'.includes(k))A[p][k]=d?1:0;else if(d)A[p][k]=(A[p][k]+1)%1000};
-const key=(e,d)=>{const two=mode==='two',k=(two?K1t:K1)[e.code]||(two?K2t:K2)[e.code];if(!k||mode==='menu'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;if(!$('p-end').hidden||!$('p-pause').hidden)return;e.preventDefault();if(!!held[e.code]===d)return;held[e.code]=d;const pl=mode==='two'&&K2[e.code]?1:0;hit(pl,k,d);/* the same arrow twice, quickly, is a dash */if(d&&(k==='l'||k==='r')){const n=performance.now(),q=TAP[pl];if(q.k===k&&n-q.t<270){hit(pl,'w',true);q.k=''}else{q.k=k;q.t=n}}};
+const key=(e,d)=>{if(e.code==='KeyP'&&mode!=='two')return;const two=mode==='two',k=(two?K1t:K1)[e.code]||(two?K2t:K2)[e.code];if(!k||mode==='menu'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;if(!$('p-end').hidden||!$('p-pause').hidden)return;e.preventDefault();if(!!held[e.code]===d)return;held[e.code]=d;const pl=mode==='two'&&K2[e.code]?1:0;hit(pl,k,d);/* the same arrow twice, quickly, is a dash */if(d&&(k==='l'||k==='r')){const n=performance.now(),q=TAP[pl];if(q.k===k&&n-q.t<270){hit(pl,'w',true);q.k=''}else{q.k=k;q.t=n}}};
 let ptr='mouse';addEventListener('pointerdown',e=>{ptr=e.pointerType},true);
 const fighting=()=>mode!=='menu'&&$('p-end').hidden&&$('p-pause').hidden;
 /* === UPGRADE: mouse-controls ===
@@ -1668,7 +1670,10 @@ function sim(){
   step(G,A);if(mode==='host'){if(G!==prev){prev=G;gid++}if(T%2===0)net.r?.presence({st:pack()}).catch(()=>{})}}
  play(G,mode==='menu');if(callT>0&&--callT===0)$('call').textContent='';
  if(mode!=='menu'&&G.over&&!ended&&(mode==='guest'?G.over.since:G.t-G.over.t)>230)finish()}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(100,now-last)/1000;last=now;const wait=loading();const slow=!still&&mode!=='guest'&&mode!=='menu'&&G.over?.how==='ko'&&G.t-G.over.t<34?.3:DBG?.slow?.2:1;acc=paused||wait&&mode!=='guest'?0:acc+dt*1000*slow;let n=0;while(acc>=16.66&&n++<6){acc-=16.66;tick()}
+/* browsers stop drawing a hidden tab, and with it the match of everyone in the room: while the host looks elsewhere a worker keeps time */
+let bgT=0,bgW=null;try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'}));bgW=()=>{const w=new Worker(u);w.onmessage=()=>{const n=performance.now();if(!document.hidden||mode!=='host'||paused){bgT=n;return}let k=0;while(n-bgT>=16.66&&k++<12){bgT+=16.66;tick()}if(n-bgT>300)bgT=n};bgW=null}}catch{}
+document.addEventListener('visibilitychange',()=>{bgT=last=performance.now();drop()});
+function frame(now){if(mode==='host'&&bgW)try{bgW()}catch{bgW=null}requestAnimationFrame(frame);const dt=Math.min(100,now-last)/1000;last=now;const wait=loading();const slow=!still&&mode!=='guest'&&mode!=='menu'&&G.over?.how==='ko'&&G.t-G.over.t<34?.3:DBG?.slow?.2:1;acc=paused||wait&&mode!=='guest'?0:acc+dt*1000*slow;let n=0;while(acc>=16.66&&n++<6){acc-=16.66;tick()}
  if(!W||!H||wait)return;(V3&&!flat?V3.draw:draw)(G,T,mode==='menu',clamp(acc/16.66,0,1),Math.max(.001,dt*slow));if(mode!=='menu')hud();else if(!$('cmb').hidden)$('cmb').hidden=true;placeBubs()}
 /* === UPGRADE: debug-overlay === */
 const mkBtn=(r,t,f,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=cls;b.onclick=()=>{f(b);b.blur()};r.append(b);return b};
