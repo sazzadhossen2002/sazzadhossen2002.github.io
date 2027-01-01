@@ -1,0 +1,8 @@
+Nitro Desh, browser version
+
+Car: "Car Concept", (c) 2024 Darmstadt Graphics Group GmbH, model and textures by Eric Chadwick, CC BY 4.0
+  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept  (logos removed, simplified, new materials)
+Hatirjheel road, lake, streets and building outlines: (c) OpenStreetMap contributors, ODbL
+  https://www.openstreetmap.org/copyright  (derived data: assets/hatirjheel.glb, assets/HJ_Mask.webp, same licence)
+Code libraries: three.js (MIT), postprocessing (Zlib), N8AO (CC0), PeerJS (MIT), meshoptimizer (MIT)
+Building heights, facades, bridge arches, shops and billboard brands are invented.
