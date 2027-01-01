@@ -92,14 +92,14 @@ main{user-select:none;-webkit-user-select:none}
 <div id="toolm" hidden><button id="t-dbg">ডিবাগ (Shift+D)</button><button id="t-lab">ভয়েস ল্যাব (Shift+V)</button></div><div id="say" hidden></div>
 <style>
 #pads{position:absolute;inset:auto 0 0;padding:12px 12px max(14px,env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:end;touch-action:none;user-select:none;-webkit-user-select:none}
-#pads div{display:grid;grid-template-columns:repeat(2,68px);gap:8px}
-#pads button{height:60px;background:#091218cc;border:2px solid #fff6ea77;font-weight:700;font-size:14px;touch-action:none;padding:0}
-#pads .mv{grid-template-columns:repeat(3,56px);gap:6px}#pads button.on{background:var(--sun);color:var(--ink)}
+#pads div{display:grid;grid-template-columns:repeat(3,clamp(48px,14vw,66px));gap:6px}
+#pads button{height:60px;background:#091218cc;border:2px solid #fff6ea77;font-weight:700;font-size:13px;line-height:1.15;touch-action:none;padding:0}
+#pads button.on{background:var(--sun);color:var(--ink)}
 @media (hover:hover) and (pointer:fine){#pads{display:none!important}}
 </style>
 <div id="pads" hidden>
-<div class="mv"><button data-k="j">লাফ</button><button data-k="u">উপরে</button><button data-k="b">ঠেকা</button><button data-k="l">বামে</button><button data-k="d">নিচে</button><button data-k="r">ডাইনে</button></div>
-<div><button data-k="x" style="grid-column:span 2">শেষ প্যাঁচ</button><button data-k="s">মার</button><button data-k="g">ধর</button></div>
+<div class="mv"><button data-k="j" style="grid-column:2">লাফ</button><button data-k="l" style="grid-column:1">বামে</button><button data-k="c">বস</button><button data-k="r">ডাইনে</button></div>
+<div><button data-k="e">এলো<br>পাতাড়ি</button><button data-k="f">উইড়া</button><button data-k="k">শেষ লাথি</button><button data-k="s">মার</button><button data-k="g">ধর</button><button data-k="b">ঠেকা</button></div>
 </div>
 <style>
 .panel{position:absolute;inset:0;overflow:auto;padding:clamp(16px,4vw,44px);display:flex;flex-direction:column;justify-content:safe center;background:linear-gradient(90deg,#0c1820ee 0,#0c1820c4 42%,#0c182022)}
@@ -137,9 +137,9 @@ kbd{font:700 14px "Hind Siliguri",sans-serif;background:var(--paper);color:var(-
 <div class="row"><button class="go" id="pickgo">চল</button><button class="alt back">ফিরা যাই</button></div></div></section>
 <section class="panel mid" id="p-help" hidden><div class="card"><h2>কেমনে খেলে?</h2>
 <ul class="moves">
-<li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> মাঠের চাইরদিকে হাঁট</li><li><kbd>বাম ক্লিক</kbd> মার। পরপর তিনটা দিলে শেষে লাথি</li><li><kbd>ডান ক্লিক</kbd> চাইপা রাখ, মার ঠেকবো</li><li><kbd>ডান ক্লিক</kbd> খালি টোকা দে, ধরবি। জোরাজুরি লাগলে বাম ক্লিক টিপতে থাক, যে বেশি টিপবো সে আছাড় দিবো</li><li><kbd>চাকা</kbd> ঘুরাইলে লাফ</li><li><kbd>ডান</kbd> চাইপা <kbd>বাম ক্লিক</kbd> শেষ প্যাঁচ, সবুজ দাগ ভরলে</li>
-<li>রশির দিকে হাঁটতে থাক, রশিতে ধাক্কা খাইয়া দৌড়াবি। তখন মার</li><li>লাফ দিয়া মার দিলে উড়াল লাথি। মাটিতে পড়া থাকলে উপরে ঝাঁপ</li><li>মাটিতে পড়লে কাছে গিয়া <kbd>ডান ক্লিক</kbd> টোকা দে, চাইপা ধর। তিন গুনলেই জিত</li><li>দম শেষ হইলেই কুপোকাত</li>
-<li>মার আটকায় ধরারে, ধরা আটকায় ঠেকারে, ঠেকা আটকায় মাররে</li><li><kbd>P</kbd> বা <kbd>Esc</kbd> খেলা থামা, আবার চালু</li><li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> খেপানোর ডায়লগ</li><li>দুইজনে: বামেরজন <kbd>A D</kbd>, <kbd>W</kbd> লাফ, <kbd>S</kbd> ঠেকা, <kbd>F G H</kbd>। ডাইনেরজন তীর আর <kbd>J K L</kbd></li><li>মাউস ছাড়া: <kbd>W A S D</kbd> চল, <kbd>Space</kbd> লাফ, <kbd>F</kbd> মার, <kbd>Q</kbd> ঠেকা, <kbd>G</kbd> ধর, <kbd>H</kbd> শেষ প্যাঁচ</li><li>হাঙ্গামায় যার কাছে যাবি, তারেই মারবি। কেউ চাইপা ধরলে গিয়া মার, দোস্ত বাঁইচা যাইবো। শেষে যে খাড়া থাকবো সে-ই রাজা</li></ul>
+<li><kbd>←</kbd> <kbd>→</kbd> চল</li><li><kbd>↑</kbd> লাফ, <kbd>↓</kbd> বস। বইলে ঘুষি মাথার উপর দিয়া যাইবো, কিন্তু সোজা লাথি লাগবো</li><li><kbd>বাম ক্লিক</kbd> মার। পরপর তিনটা দিলে শেষেরটা জোরে</li><li><kbd>ডান ক্লিক</kbd> উইড়া গিয়া লাথি</li><li><kbd>দুইটা একলগে</kbd> এলোপাতাড়ি মাইর। একটাও না লাগলে হাঁপাইয়া যাবি</li><li><kbd>চাকা</kbd> ঘুরানি লাথি। সবুজ দাগ ভরা থাকলে শেষ প্যাঁচ</li><li><kbd>↓</kbd> চাইপা <kbd>বাম ক্লিক</kbd> কোমর ধর। জোরাজুরি লাগলে বাম ক্লিক টিপতে থাক, যে বেশি টিপবো সে আছাড় দিবো</li>
+<li>রশির দিকে হাঁটতে থাক, রশিতে ধাক্কা খাইয়া দৌড়াবি। তখন মার</li><li>লাফ দিয়া মার দিলে উড়াল লাথি। মাটিতে পড়া থাকলে উপরে ঝাঁপ</li><li>মাটিতে পড়লে কাছে গিয়া <kbd>↓</kbd> চাইপা <kbd>বাম ক্লিক</kbd>, চাইপা ধর। তিন গুনলেই জিত</li><li>দম শেষ হইলেই কুপোকাত</li>
+<li>মার আটকায় ধরারে, ধরা আটকায় ঠেকারে, ঠেকা আটকায় মাররে</li><li><kbd>P</kbd> বা <kbd>Esc</kbd> খেলা থামা, আবার চালু</li><li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> খেপানোর ডায়লগ</li><li>দুইজনে: বামেরজন <kbd>A D</kbd>, <kbd>W</kbd> লাফ, <kbd>S</kbd> বসা, <kbd>F G H E R T Q</kbd>। ডাইনেরজন তীর আর <kbd>J K L U O P I</kbd></li><li>মাউস ছাড়া: <kbd>F</kbd> মার, <kbd>E</kbd> উইড়া মার, <kbd>R</kbd> এলোপাতাড়ি, <kbd>T</kbd> শেষ লাথি, <kbd>G</kbd> ধর, <kbd>Q</kbd> ঠেকা। <kbd>W</kbd> <kbd>S</kbd> মাঠের ভিতরে-বাইরে হাঁট</li><li>হাঙ্গামায় যার কাছে যাবি, তারেই মারবি। কেউ চাইপা ধরলে গিয়া মার, দোস্ত বাঁইচা যাইবো। শেষে যে খাড়া থাকবো সে-ই রাজা</li></ul>
 <div class="row"><button class="go back">বুঝছি</button></div></div></section>
 <section class="panel mid" id="p-net" hidden><div class="card"><h2>অনলাইন খেলা</h2><p id="netmsg" aria-live="polite">দাঁড়া, লাইন লাগতেছে…</p>
 <div id="netui" hidden><span class="q">তুই দোস্তরে ডাকবি?</span><button class="go" id="host">নতুন রুম খোল</button>
@@ -178,8 +178,10 @@ const ATT={
  jab:{n:20,a:6,z:9,r:102,d:4,st:17,kb:3},hook:{n:22,a:7,z:10,r:104,d:5,st:19,kb:4},kick:{n:32,a:9,z:13,r:118,d:8,kd:1,kb:7},
  lariat:{n:28,a:3,z:16,r:88,d:11,kd:1,kb:9},dk:{n:60,a:5,z:26,r:98,d:10,kd:1,kb:9},
  stomp:{n:30,a:11,z:13,r:112,d:4,low:1},splash:{n:70,a:4,z:69,r:85,d:12,low:1}};
-const mk=(c,x,z,dx,dz)=>({c,x,z,y:0,vx:0,vy:0,vz:0,dx,dz,f:dx<0?-1:1,hp:100,mp:0,s:'idle',t:0,k:'',h:0,cmb:0,lt:99,rope:0,dn:0,inv:0,buf:'',bt:0,tg:-1,v:-1,pn:null,out:0,wt:0,sn:0});
-const pad=()=>({l:0,r:0,u:0,d:0,b:0,j:0,s:0,g:0,x:0});
+const mk=(c,x,z,dx,dz)=>({c,x,z,y:0,vx:0,vy:0,vz:0,dx,dz,f:dx<0?-1:1,hp:100,mp:0,s:'idle',t:0,k:'',h:0,cmb:0,lt:99,rope:0,dn:0,inv:0,buf:'',bt:0,tg:-1,v:-1,pn:null,out:0,wt:0,sn:0,fl:0});
+/* held: l r u d b(lock) c(rouch). counters: j(ump) s(trike) g(rab) x(finisher) f(lying attack) e(flurry) k(big kick, or the finisher when the bar is full) */
+const pad=()=>({l:0,r:0,u:0,d:0,b:0,j:0,s:0,g:0,x:0,c:0,f:0,e:0,k:0});
+const FLURRY=['jab','hook','jab','hook','kick'],HIGH={jab:1,hook:1,spin:1,lariat:1,dk:1};/* HIGH: goes over a crouching head */
 const Zm=262;
 const newGame=(...cs)=>{const n=cs.length,F=n===2?[mk(cs[0],330,0,1,0),mk(cs[1],630,0,-1,0)]:cs.map((c,i)=>{const a=PI+i/n*PI*2;return mk(c,480+Math.cos(a)*250,Math.sin(a)*165,-Math.cos(a),-Math.sin(a))});
  return{F,t:0,clock:(n>2?180:120)*60,fz:0,over:null,ev:[],eid:0,seen:F.map(pad),intro:n>2?150:120,no:0}};
@@ -218,7 +220,7 @@ function pinSpot(m,o,first){const px=-o.dz,pz=o.dx,D=54;if(first){let s=(m.x-o.x
 /* === END UPGRADE: solid-bodies === */
 function step(G,C){
  G.t++;const F=G.F,N=F.length,mash=F.map(()=>0),press=F.map(()=>[]);
- F.forEach((m,i)=>{for(const k of'jsgx'){const c=(C[i]?.[k])|0;if(c!==G.seen[i][k]){mash[i]++;press[i].push(k);G.seen[i][k]=c}}});
+ F.forEach((m,i)=>{for(const k of'jsgxfek'){const c=(C[i]?.[k])|0;if(c!==G.seen[i][k]){mash[i]++;press[i].push(k);G.seen[i][k]=c}}});
  if(G.intro>0){if(--G.intro===0)ev(G,'bell');return}
  F.forEach((m,i)=>{if(press[i].length){m.buf=press[i].at(-1);m.bt=9}if(m.pn)m.pn.m+=mash[m.v]||0});
  if(G.fz>0){G.fz--;return}
@@ -240,16 +242,21 @@ function act(G,i,c,mash){
  const rx=o.x-m.x,rz=o.z-m.z,dist=Math.hypot(rx,rz)||1;m.t++;m.lt++;if(m.inv>0)m.inv--;if(m.bt>0&&--m.bt===0)m.buf='';
  if(m.out){if(m.s==='down'&&N>2&&m.t>210){set(m,'gone');return}}
  const take=k=>m.buf===k&&(m.buf='',m.bt=0,true),face=()=>{if(o!==m&&dist>4){m.dx=rx/dist;m.dz=rz/dist;if(Math.abs(m.dx)>.12)m.f=m.dx<0?-1:1}},go=v=>{m.x+=m.dx*v;m.z+=m.dz*v},adv=v=>{if(o!==m&&!isFlat(o)&&Math.abs(o.y-m.y)<CLEAR){const al=rx*m.dx+rz*m.dz,la=Math.abs(rx*m.dz-rz*m.dx),s=gapOf(m,o)+3;if(al>0&&la<s)v=Math.min(v,Math.max(0,al-Math.sqrt(s*s-la*la)))}go(v)};
- let ix=(c.r|0)-(c.l|0),iz=(c.d|0)-(c.u|0);{const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}}
+ let ix=(c.r|0)-(c.l|0),iz=(c.d|0)-(c.u|0);/* left and right alone also drift onto the rival's line, so the depth keys are optional */if(ix&&!iz&&o!==m&&Math.abs(rz)>14)iz=clamp(rz/70,-.75,.75);{const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}}
  const each=(r,w,f)=>{F.forEach((q,j)=>{if(q===m||q.out||q.s==='gone'||q.inv)return;const x=q.x-m.x,z=q.z-m.z,al=x*m.dx+z*m.dz,pp=Math.abs(x*m.dz-z*m.dx);if(al>-30&&al<r+gapOf(m,q)-REACH0&&pp<w)f(q,j,al)})};
+ const flurry=()=>{face();m.y=0;m.fl=FLURRY.length-1;set(m,'atk',FLURRY[0]);ev(G,'swing',m.x,100,m.z)};
  switch(m.s){
  case'idle':case'run':case'block':{
   if(G.over){if(m.s!=='idle')set(m,'idle');if(G.over.w===i&&G.t-G.over.t>10)set(m,'win',String((m.c+G.no)%3));break}
-  if(m.s==='run'){go(8.6*S.spd);if(m.t>70||(m.x>=R-6&&m.dx>.2)||(m.x<=L+6&&m.dx<-.2)||(m.z>=Zm-6&&m.dz>.2)||(m.z<=6-Zm&&m.dz<-.2))set(m,'idle')}
-  else{face();if(c.b&&m.s!=='block')set(m,'block');if(!c.b&&m.s==='block')set(m,'idle');
+  m.fl=m.fq=0;if(m.s==='run'){go(8.6*S.spd);if(m.t>70||(m.x>=R-6&&m.dx>.2)||(m.x<=L+6&&m.dx<-.2)||(m.z>=Zm-6&&m.dz>.2)||(m.z<=6-Zm&&m.dz<-.2))set(m,'idle')}
+  else{face();{const w=c.c?'duck':c.b?'':null;if(w!==null&&(m.s!=='block'||m.k!==w))set(m,'block',w);if(w===null&&m.s==='block')set(m,'idle')}
    if(m.s==='idle'&&(ix||iz)){const fw=ix*m.dx+iz*m.dz,v=(fw>.2?3.7:3)*S.spd;m.x+=ix*v;m.z+=iz*v*.85;
     if((ix>0&&m.x>=R-2)||(ix<0&&m.x<=L+2)||(iz>0&&m.z>=Zm-2)||(iz<0&&m.z<=2-Zm)){if(++m.rope>8){m.rope=0;const l=Math.hypot(ix,iz);m.dx=-ix/l;m.dz=-iz/l;if(o!==m&&rx*m.dx+rz*m.dz>0)face();m.f=m.dx<0?-1:1;set(m,'run');ev(G,'rope',m.x,60,m.z);break}}else m.rope=0}else m.rope=0}
-  if(take('x')){if(m.mp>=100&&!onMat(o)&&o!==m){face();set(m,'grab','fin');ev(G,'taunt',m.x,150,m.z,i)}}
+  const big=take('k');
+  if(big&&(m.mp<100||onMat(o)||o===m)){if(m.s==='run')set(m,'atk','lariat');else{face();set(m,'atk',onMat(o)&&dist<115?'stomp':'spin')}ev(G,'swing',m.x,100,m.z)}
+  else if(take('e'))flurry();
+  else if(take('f')){face();const v=m.s==='run'?8:5.4*S.spd;set(m,'air');m.vy=8.6*Math.sqrt(S.spd);m.vx=m.dx*v;m.vz=m.dz*v;m.buf='s';m.bt=22;ev(G,'jump',m.x,0,m.z)}
+  else if(big||take('x')){if(m.mp>=100&&!onMat(o)&&o!==m){face();set(m,'grab','fin');ev(G,'taunt',m.x,150,m.z,i)}}
   else if(take('g')&&o!==m){face();
    if(onMat(o)&&dist<125&&o.t>6){set(m,'pin');pinSpot(m,o,true);set(o,'pinned');m.v=m.tg;const h=o.hp;m.pn={t:0,n:0,m:0,need:h<=0?99:h>60?3:Math.round(4+(60-h)/60*11)};ev(G,'pin',o.x,20,o.z,i)}
    else set(m,'grab')}
@@ -260,19 +267,21 @@ function act(G,i,c,mash){
    ev(G,'swing',m.x,100,m.z)}
   else if(take('j')){const v=m.s==='run'?8:4.2*S.spd;const a=m.s==='run';set(m,'air');m.vy=8.6*Math.sqrt(S.spd);m.vx=a?m.dx*v:ix*v;m.vz=a?m.dz*v:iz*v;ev(G,'jump',m.x,0,m.z)}
   break}
- case'air':m.x+=m.vx;m.z+=m.vz;m.y+=m.vy;m.vy-=.6;
-  if(m.y>14&&m.vy<4&&take('s')&&o!==m){face();set(m,'atk',onMat(o)?'splash':'dk');const v=Math.max(5.4,Math.hypot(m.vx,m.vz));m.vx=m.dx*v;m.vz=m.dz*v;ev(G,'swing',m.x,100,m.z)}
+ case'air':if(m.t<9&&take('e')){flurry();break}m.x+=m.vx;m.z+=m.vz;m.y+=m.vy;m.vy-=.6;
+  if(m.y>14&&m.vy<4&&(take('s')||take('f'))&&o!==m){face();set(m,'atk',onMat(o)?'splash':'dk');const v=Math.max(5.4,Math.hypot(m.vx,m.vz));m.vx=m.dx*v;m.vz=m.dz*v;ev(G,'swing',m.x,100,m.z)}
   if(m.y<=0){m.y=0;set(m,'idle')}break;
  case'atk':{const A=ATT[m.k],air=m.k==='dk'||m.k==='splash';
+  /* the second button of a two-button press lands a moment after the first */if(m.t<9&&!m.fl&&!air&&!m.h&&take('e')){flurry();break}
   if(air){m.x+=m.vx;m.z+=m.vz;m.y+=m.vy;m.vy-=.6}else if(m.k==='lariat')adv(7*S.spd*(m.t<18?1:.3));else if(m.t<A.a&&m.k!=='stomp')adv(2.4);
   if(m.t>=A.a&&m.t<=A.z&&!G.over)each(A.r*(S.long?1.12:1),A.low?62:m.k==='lariat'||m.k==='spin'?64:44,(q,j)=>{
-   if(m.h>>j&1)return;const low=onMat(q);if(A.low?!low||(m.k==='splash'&&m.y>=34):Math.abs(q.y-m.y)>=85||!HIT[q.s]||(q.s==='grab'&&q.k==='fin'))return;
-   m.h|=1<<j;const d=A.d*S.pow,big=A.kd||m.k==='splash';q.by=i;
-   if(q.s==='block'&&!A.low){hurt(G,m,q,d*.2);q.x+=m.dx*A.kb*3;q.z+=m.dz*A.kb*3;G.fz=N>2?1:3;ev(G,'block',q.x-m.dx*(CHEST[q.c]+14),110,q.z-m.dz*(CHEST[q.c]+14),j)}
-   else{hurt(G,m,q,d);if(q.v>=0)letGo(G,q);G.fz=N>2?(big?4:2):A.kd?8:4;ev(G,big?'big':'hit',q.x-m.dx*(CHEST[q.c]+4),A.low?26:q.y+118,q.z-m.dz*(CHEST[q.c]+4),j);
+   if(m.h>>j&1)return;const low=onMat(q);if(A.low?!low||(m.k==='splash'&&m.y>=34):Math.abs(q.y-m.y)>=85||!HIT[q.s]||(q.s==='grab'&&q.k==='fin'))return;const dk=q.s==='block'&&q.k==='duck';if(dk&&HIGH[m.k])return;
+   m.h|=1<<j;const d=A.d*S.pow*(m.fl||m.fq?.62:1),big=A.kd||m.k==='splash';q.by=i;
+   if(q.s==='block'&&!dk&&!A.low){hurt(G,m,q,d*.2);q.x+=m.dx*A.kb*3;q.z+=m.dz*A.kb*3;G.fz=N>2?1:3;ev(G,'block',q.x-m.dx*(CHEST[q.c]+14),110,q.z-m.dz*(CHEST[q.c]+14),j)}
+   else{hurt(G,m,q,d);if(q.v>=0)letGo(G,q);G.fz=N>2?(big?4:2):A.kd?8:4;ev(G,big?'big':'hit',q.x-m.dx*(CHEST[q.c]+4),A.low?26:dk?70:q.y+118,q.z-m.dz*(CHEST[q.c]+4),j);
     if(A.low){}else if(A.kd||q.y>8){q.dx=-m.dx;q.dz=-m.dz;q.f=-m.f;knock(q,m.dx*A.kb*.7,m.dz*A.kb*.7,m.k==='upper'?'crumple':m.k==='spin'||m.k==='lariat'?'spin':'heavy')}else{stun(q,A.st,m.k==='hook'?'hook':'');q.vx=m.dx*A.kb;q.vz=m.dz*A.kb;}}});
   if(air){if(m.y<=0){m.y=0;const w=m.k;set(m,'up');m.k=w;ev(G,'thud',m.x,0,m.z)}}
-  else if(m.t>=A.n){m.lt=0;set(m,'idle')}break}
+  else if(m.fl>0&&m.t>=A.z+3){const hit=m.h;face();set(m,'atk',FLURRY[FLURRY.length-m.fl]);m.fl--;if(hit)m.fq=1;m.fq=m.fq||0;if(!m.fl)m.fq=m.fq?1:2;ev(G,'swing',m.x,100,m.z)}
+  else if(m.t>=A.n){m.lt=0;const miss=m.fq===2&&!m.h;m.fq=0;/* a flurry that touched nobody leaves you out of breath */if(miss){stun(m,26);m.vx=m.vz=0}else set(m,'idle')}break}
  case'grab':{const f=m.k==='fin',a=f?13:8,z=f?20:13,r=(f?122:100)*(S.long?1.18:1);if(m.t<z)adv(f?4:2.4);
   if(m.t>=a&&m.t<=z&&!G.over){let got=-1,bd=1e9;each(r,56,(q,j,al)=>{if(q.y<40&&GRD[q.s]&&al<bd){bd=al;got=j}});
    if(got>=0){const q=F[got];
@@ -318,9 +327,9 @@ function think(G,i,C,B,lv){
  const go=(a,b)=>{C.l=a<-.3?1:0;C.r=a>.3?1:0;C.u=b<-.3?1:0;C.d=b>.3?1:0},hold=(a,b,w)=>{B.hx=a;B.hz=b;if(w)B.w=w};
  if(m.s==='pinned'||m.s==='down'){if(r()<A.m)C.s++;return}
  if(m.s==='clinch'||m.s==='clinched'){if(r()<A.m*1.2)C.s++;return}
- C.h=0;if(G.F.length>2&&(m.s==='idle'||m.s==='block')){const j=rescue(G,i,B,lv);if(j>=0){const p=G.F[j],X=p.x-m.x,Z=p.z-m.z,D=Math.hypot(X,Z)||1;C.h=j+1;C.b=0;B.blk=0;B.w=8;if(D>gapOf(m,p)+16)go(X/D,Z/D);else{go(0,0);if(m.tg===j&&!m.buf)C.s++}return}}
- if(B.blk>0){B.blk--;C.b=1;go(0,0)}else C.b=0;
- if(o.s==='atk'&&o.t===3&&d<120&&r()<A.blk){B.blk=20;return}
+ C.h=0;if(G.F.length>2&&(m.s==='idle'||m.s==='block')){const j=rescue(G,i,B,lv);if(j>=0){const p=G.F[j],X=p.x-m.x,Z=p.z-m.z,D=Math.hypot(X,Z)||1;C.h=j+1;C.b=C.c=0;B.blk=0;B.w=8;if(D>gapOf(m,p)+16)go(X/D,Z/D);else{go(0,0);if(m.tg===j&&!m.buf)C.s++}return}}
+ if(B.blk>0){B.blk--;C[B.dk?'c':'b']=1;go(0,0)}else C.b=C.c=0;
+ if(o.s==='atk'&&o.t===3&&d<120&&r()<A.blk){B.blk=20;B.dk=HIGH[o.k]&&r()<.35;return}
  if(m.s==='air'){if(m.vy<3&&d<170&&r()<.2)C.s++;return}
  if(m.s==='run'){if(d<130&&r()<.4)C.s++;return}
  if(B.run){go(B.run,0);if(m.s!=='idle'||--B.w<-150)B.run=0;return}
@@ -328,9 +337,10 @@ function think(G,i,C,B,lv){
  B.w=A.w*(.5+r());
  if(onMat(o)){if(d>90)hold(tx,tz,6);else{hold(0,0);if(r()<(o.hp<50?.8:.25))C.g++;else if(r()<.3)C.j++;else C.s++}return}
  if(o.s==='up'||o.s==='fall'||o.inv||o.s==='held'||o.s==='clinched'){const c=r()<.5?1:-1;hold(d<120?-tx:tz*c,d<120?-tz:-tx*c);return}
- if(d>115){if(r()<.1&&(m.x<L+160||m.x>R-160)){B.run=m.x<480?-1:1;return}if(d<240&&r()<.14){C.j++;hold(tx,tz);go(tx,tz);return}{const c=(i+G.no)%2?1:-1,k=d<210?.55:.15;hold(tx+tz*c*k,tz-tx*c*k,8)}return}
+ if(d>115){if(r()<.1&&(m.x<L+160||m.x>R-160)){B.run=m.x<480?-1:1;return}if(d<240&&r()<.14){if(r()<.5){C.f++;return}C.j++;hold(tx,tz);go(tx,tz);return}{const c=(i+G.no)%2?1:-1,k=d<210?.55:.15;hold(tx+tz*c*k,tz-tx*c*k,8)}return}
  if(r()>A.agg){const c=r()<.5?1:-1;r()<.6?hold(tz*c,-tx*c):hold(-tx,-tz);return}
  hold(0,0);if(m.mp>=100&&d<105){C.x++;return}
+ {const q=r();if(q<.07){C.e++;return}if(q<.14){C.k++;return}}
  if(o.s==='block'||r()<.36)C.g++;else{C.s++;B.w=m.cmb<2&&r()<A.agg?9:B.w}
 }
 
@@ -426,6 +436,7 @@ const TR={
  slam1:KF([[0,{l:.35,h:62,s:6,a:[1.5,2,1.4,1.9],w:[.05,.05],t:0,y:0}],[7,{l:.28,h:50,s:12,a:[1.5,2.2,1.4,2.1],w:[.05,.05],f:[24,0,-14,0],t:0,y:0}],[15,{l:-.35,h:70,s:4,a:[1.6,2.4,1.5,2.3],w:[.05,.05],f:[20,0,-16,0],t:0,y:0,n:-.4}],[24,{r:-.45,l:-.75,h:58,L:66,f:[34,2,8,0],a:[2.2,2.9,2.1,2.8],w:[.1,.1],t:0,y:0,n:-.7},'i'],[32,{r:-1.3,l:-.45,h:25,L:62,f:[36,12,22,8],a:[2.7,3.2,2.6,3.1],w:[.2,.2],t:0,y:0,n:-.5}],[42,{r:-1.4,l:0,h:22,L:60,f:[34,16,20,12],a:[1.6,2.2,1.4,2],t:0,y:0,n:.2}],[52,{r:-.4,l:.8,h:36,L:46,f:[28,4,-10,6],a:[.3,.5,.1,.3],t:0,y:0}],[60,{l:.6,h:55}]]),
  slam2:KF([[0,{l:.35,h:62,s:6,a:[1.5,2,1.4,1.9],t:0,y:0}],[6,{l:1.0,h:44,s:14,a:[1.15,1.5,1.05,1.4],w:[.15,.15],f:[34,0,-30,2],t:0,y:0,n:-.6},'o'],[15,{l:.8,h:54,s:16,a:[1.1,1.7,1,1.6],w:[.1,.1],f:[-6,2,28,0],t:0,y:0,n:-.5}],[22,{l:1.0,h:50,s:18,a:[1.1,1.4,1,1.3],w:[.15,.15],f:[34,0,-30,4],t:0,y:0,n:-.4}],[28,{l:1.25,h:36,L:40,s:22,a:[1,1,.9,.9],w:[.25,.25],f:[8,0,-34,4],t:0,y:0,n:-.3},'i'],[40,{l:1.1,h:36,L:40,s:18,a:[.9,.8,.8,.7],w:[.25,.25],f:[8,0,-34,4],t:0,y:0,n:-.3}],[60,{}]]),
  stun1:KF([[0,{}],[3,{l:.85,h:62,s:-12,a:[.35,1.9,.3,1.8],w:[-.1,-.1],f:[18,0,-32,0],t:.1,n:.5},'o'],[10,{l:.65,h:62,s:-9,a:[.4,2,.35,1.9],w:[-.1,-.1],f:[14,0,-34,0],t:0,n:.3}],[20,{}]]),
+ duck:KF([[0,{}],[5,{l:.62,a:[1.5,2.95,1.3,2.85],h:43,f:[27,0,-25,0],t:.1,w:[-.05,-.05],n:-.35,s:2},'o']]),
  block:KF([[0,{}],[5,{l:.2,a:[1.25,2.9,1.05,2.8],h:63,f:[24,0,-27,0],t:.1,w:[-.05,-.05],n:.25,s:-4},'o']]),
  jab:KF([[0,{}],[3,{s:-4,t:-.05,a:[.6,2.5,.75,2.45],h:68}],[6,{l:.32,s:14,t:.85,a:[1.55,1.6,.65,2.5],f:[31,0,-24,5],h:67,w:[-.08,.1],n:-.1},'o'],[9,{l:.31,s:13,t:.8,a:[1.5,1.65,.65,2.5],f:[31,0,-24,5],h:67,w:[-.08,.1],n:-.1}],[14,{s:5,t:.45,a:[1.05,2.2,.7,2.45],f:[27,0,-25,0]}],[20,{}]]),
  hook:KF([[0,{s:5,t:.4}],[4,{l:.18,s:-5,t:.85,a:[.95,2.5,.1,1.9],h:65,w:[.1,.45],n:-.05}],[8,{l:.38,s:18,t:-.75,a:[.8,2.5,1.45,1.9],f:[29,0,-21,8],h:65,w:[.1,.05],y:.05,n:-.15},'o'],[12,{l:.42,s:18,t:-.95,a:[.8,2.5,1.5,2.35],f:[29,0,-21,8],h:65,w:[.1,-.25],y:.1,n:-.1}],[17,{l:.3,s:9,t:-.3,a:[.9,2.45,.95,2.4],h:67}],[22,{}]]),
@@ -521,7 +532,7 @@ function target(m,v,t,T){ // the pose the move asks for at sim time t
  if(s==='pinned'){q=vec({...LAY,f:[14+fr(0)*8,14+fr(1)*12,2,6+fr(2)*8],a:[.8+fr(1)*.4,1.4+fr(3)*.5,.2+fr(2)*.4,.4+fr(4)*.6],w:[.6,.8],n:.25+fr(2)*.2});return q}
  const hc=s==='held'&&!m.k?G.F[holderOf(G,vis.indexOf(v))]:null;
  if(s==='fin'&&m.c===5&&t<49){q=FRUN.slice();const u=ss(2,9,t);for(let k=0;k<2;k++){let p=t/17+k*.5;p-=Math.floor(p);const w=p<.4?p/.4:(p-.4)/.6;q[5+k*2]=lerp(q[5+k*2],p<.4?40*(1-2*w):40*(2*w*w*(3-2*w)-1),u);q[6+k*2]=p<.4?0:S(w*PI)*38*u}q[9]+=Math.abs(S(t/17*2*PI))*4*u;q[12]=S(t/17*2*PI)*.16*u;return q}
- const k=s==='fin'?(m.c===5?'finB':'finA'+m.c):hc&&hc.s==='fin'?'finV'+hc.c:s==='atk'?m.k:s==='grab'&&m.k==='fin'?'fin0':s==='up'?(m.k==='splash'?'upF':'up'):s==='slam'&&(m.k==='1'||m.k==='2')?'slam'+m.k:s==='held'&&m.k?(m.k==='2'?'held2':'held0'):s==='clinched'?'clinch':s==='fall'&&m.k==='crumple'?'crumple':s==='stun'&&m.k==='hook'?'stun1':s;
+ const k=s==='fin'?(m.c===5?'finB':'finA'+m.c):hc&&hc.s==='fin'?'finV'+hc.c:s==='atk'?m.k:s==='grab'&&m.k==='fin'?'fin0':s==='up'?(m.k==='splash'?'upF':'up'):s==='slam'&&(m.k==='1'||m.k==='2')?'slam'+m.k:s==='held'&&m.k?(m.k==='2'?'held2':'held0'):s==='clinched'?'clinch':s==='fall'&&m.k==='crumple'?'crumple':s==='stun'&&m.k==='hook'?'stun1':s==='block'&&m.k==='duck'?'duck':s;
  q=sample(TR[k]||TR.stun,s==='stun'?t*20/Math.max(8,m.sn||16):t);
  if(s==='held'&&!m.k&&t<62){const c=hc?hc.c:1;if(c===0&&t<47){const z=.15*ss(4,9,t);for(let i=1;i<5;i++)q[i]+=S(T*2.3+i*1.9)*z;q[0]+=S(T*2.9)*z*.5;q[16]+=S(T*2.6+1)*z;q[11]+=S(T*3.1)*3}else if(c!==4){for(let i=1;i<5;i++)q[i]+=fr(i)*.22;q[6]+=fr(5)*6;q[8]+=fr(7)*6}}
  if(s==='block'&&tired(m,vis.indexOf(v))){q[0]+=.14;q[1]+=S(T*.11)*.13-.15;q[3]+=S(T*.13+1)*.13-.1;q[9]-=4;q[17]-=4}
@@ -1366,7 +1377,7 @@ function play(G,quiet){const loud=!quiet,N=G.F.length;for(const[id,k,x,y,z,i]of 
   if(k==='out'){cheer(.5);if(V3&&!flat){V3.pop(.8);V3.refOut(x,z)}say(names[i]+' আউট!',80);vo('commentator','intro','n'+c,4,.9);later(()=>vo('commentator','out','out',4,.9),760)}
   if(k==='end'){bell();cheer(.5);V3&&!flat&&V3.pop(1);if(G.over?.how==='ko')callV('কুপোকাত!',95,'commentator','ko','ko');else if(G.over?.how==='time')callV('সময় শেষ!',90,'referee','out','time');const w=i;if(w>=0){const wc=G.F[w].c;later(()=>{if(mode==='menu')return;vo('commentator','intro','n'+wc,4,.9);later(()=>vo('commentator','win','win',4,.9),760)},1100);later(()=>{if(mode==='menu'||!G.F[w])return;const q=Math.random()*(VOX[wc+'.w2']?3:2)|0;speak(w,'win','w'+q,['কইছিলাম না, আমার জোর বেশি!','আর আইবি তুই?','হা হা হা হা!'][q],190)},2700)}}}}
  /* a swing that found nobody: the target stood in range and is no longer there */
- if(loud&&!G.over&&mode!=='guest')for(const m of G.F){const A=m.s==='atk'&&ATT[m.k];if(!A||A.low||m.t!==A.z+1||m.h)continue;const o=G.F[m.tg];if(!o||o.out||o.s!=='air'&&o.s!=='run'&&o.s!=='idle'||Math.hypot(o.x-m.x,o.z-m.z)>175||Math.random()>.5)continue;vo(o.c,'dodge',null,1,.85,o.x,o.z)}
+ if(loud&&!G.over&&mode!=='guest')for(const m of G.F){const A=m.s==='atk'&&ATT[m.k];if(!A||A.low||m.t!==A.z+1||m.h)continue;const o=G.F[m.tg];if(!o||o.out||o.s!=='air'&&o.s!=='run'&&o.s!=='idle'&&!(o.s==='block'&&o.k==='duck')||Math.hypot(o.x-m.x,o.z-m.z)>175||Math.random()>.5)continue;vo(o.c,'dodge',null,1,.85,o.x,o.z)}
  if(loud&&!G.over&&T%30===0){if(N>3){let p=0;for(const a of G.F){if(a.out)continue;let q=0;for(const b of G.F)if(!b.out&&Math.hypot(a.x-b.x,a.z-b.z)<135)q++;p=Math.max(p,q)}if(p>=4)announce('pile','hit',.5)}if(mi>=0&&G.F[mi]&&!G.F[mi].out&&G.F[mi].hp<22)announce('low','pain',.25)}}
 const near=(G,x,z)=>{let b=-1,d=60;G.F.forEach((m,i)=>{if(m.out)return;const q=Math.hypot(m.x-x,m.z-z);if(q<d){d=q;b=i}});return b};
 
@@ -1383,24 +1394,22 @@ function beat(){ambience();if(LOOP.crowd)return;if(!ac||muted||mode==='menu'||G.
 
 /* ---------- input ---------- */
 const A=Array.from({length:7},pad),held={};let mi=0;
-const K1={Space:'j',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',KeyQ:'b',KeyF:'s',KeyG:'g',KeyH:'x'},K1t={...K1,KeyW:'j',KeyS:'b'},K2={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'d',ArrowUp:'u',KeyJ:'s',KeyK:'g',KeyL:'x'},K2t={...K2,ArrowDown:'b',ArrowUp:'j'};
-const hit=(p,k,d)=>{if('lrudb'.includes(k))A[p][k]=d?1:0;else if(d)A[p][k]=(A[p][k]+1)%1000};
+const K1={Space:'j',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',KeyQ:'b',KeyF:'s',KeyG:'g',KeyH:'x',KeyE:'f',KeyR:'e',KeyT:'k'},K1t={...K1,KeyW:'j',KeyS:'c'},K2={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'c',ArrowUp:'j',KeyJ:'s',KeyK:'g',KeyL:'x',KeyI:'b',KeyU:'f',KeyO:'e',KeyP:'k'},K2t=K2;
+const hit=(p,k,d)=>{if('lrudbc'.includes(k))A[p][k]=d?1:0;else if(d)A[p][k]=(A[p][k]+1)%1000};
 const key=(e,d)=>{const two=mode==='two',k=(two?K1t:K1)[e.code]||(two?K2t:K2)[e.code];if(!k||mode==='menu'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;if(!$('p-end').hidden||!$('p-pause').hidden)return;e.preventDefault();if(!!held[e.code]===d)return;held[e.code]=d;hit(mode==='two'&&K2[e.code]?1:0,k,d)};
 let ptr='mouse';addEventListener('pointerdown',e=>{ptr=e.pointerType},true);
 const fighting=()=>mode!=='menu'&&$('p-end').hidden&&$('p-pause').hidden;
 /* === UPGRADE: mouse-controls ===
-   left = strike, hold right = block, quick right tap or middle = grab (and pin), left while right is held = finisher, wheel = jump */
-let mR=0,mW=0;
+   left = strike, right = flying attack, both together = flurry, wheel = big kick (finisher when the bar is full),
+   crouch + left = grab or pin, middle = grab. The sim lets the second button of a pair replace the first, so single clicks never wait. */
+let mW=0;
 $('main').addEventListener('mousedown',e=>{if(!fighting()||ptr!=='mouse'||e.target.closest('button,.tool'))return;window.focus();
- if(e.button===0){const m=G&&G.F[Math.max(0,mi)],fin=mR&&m&&m.mp>=100&&(m.s==='idle'||m.s==='block');mR=mR&&-1;if(fin)hit(0,'b',false);hit(0,fin?'x':'s',true)}
- else if(e.button===2){mR=performance.now();hit(0,'b',true)}
- else if(e.button===1){e.preventDefault();hit(0,'g',true)}});
-addEventListener('mouseup',e=>{if(e.button!==2)return;hit(0,'b',false);if(mR>0&&performance.now()-mR<190&&fighting())hit(0,'g',true);mR=0});
-$('main').addEventListener('wheel',e=>{if(!fighting()||e.target.closest('.tool'))return;e.preventDefault();const t=performance.now();if(t-mW>140&&Math.abs(e.deltaY)>3)hit(0,'j',true);mW=t},{passive:false});
+ if((e.buttons&3)===3)hit(0,'e',true);else if(e.button===0)hit(0,A[0].c?'g':'s',true);else if(e.button===2)hit(0,'f',true);else if(e.button===1){e.preventDefault();hit(0,'g',true)}});
+$('main').addEventListener('wheel',e=>{if(!fighting()||e.target.closest('.tool'))return;e.preventDefault();const t=performance.now();if(t-mW>140&&Math.abs(e.deltaY)>3)hit(0,'k',true);mW=t},{passive:false});
 /* === END UPGRADE: mouse-controls === */
 $('main').addEventListener('contextmenu',e=>{if(mode!=='menu')e.preventDefault()});
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));
-const drop=()=>{mR=0;for(const k in held)held[k]=false;for(const p of A)p.l=p.r=p.u=p.d=p.b=0};addEventListener('blur',drop);
+const drop=()=>{for(const k in held)held[k]=false;for(const p of A)p.l=p.r=p.u=p.d=p.b=p.c=0};addEventListener('blur',drop);
 for(const b of $('pads').querySelectorAll('button')){const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');hit(0,k,true)});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>{b.classList.remove('on');hit(0,k,false)});b.addEventListener('contextmenu',e=>e.preventDefault())}
 addEventListener('pointerdown',wake);addEventListener('keydown',wake);
 
@@ -1416,7 +1425,7 @@ function pause(ask){if(mode==='menu')return;if(!$('p-end').hidden)return menu();
 const show=id=>{if(id!=='p-pause')hold(false);$('pause').hidden=mode==='menu'||id==='p-end';for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==id;const live=mode!=='menu';$('hud').hidden=!live;$('pads').hidden=!live||!!id;$('say').hidden=!live||!!id;$('quit').hidden=!live;if(!live)$('hint').textContent='';const f=id&&$(id).querySelector('.go');if(f)f.focus({preventScroll:true})};
 const start=(cs,nm)=>{clearLater();hush();V3?.reset();CB.n=0;CB.t=-999;ANN.at={};ANN.last=-999;TN.pop=TN.dip=0;start.at=performance.now();if(mode!=='guest'){venue=myVenue;mi=0}names=nm||cs.map((c,i)=>i===0&&myName?myName:CAST[c].n);$('bub').replaceChildren();bubs.length=0;tags.length=0;G=newGame(...cs);G.seen=cs.map((c,i)=>({...A[i]}));lastEv=0;parts=[];ended=false;brains=cs.map(mind);for(const v of vis)for(const k in v)delete v[k];drop();show(null);document.activeElement?.blur?.();nextY=160;
  mkTags();const big=cs.length>2;say(big?'সবাই রেডি?':mode==='title'?(rung===2?'ফাইনাল!':bn(rung+1)+' নম্বর বলী'):'রেডি?',90);vo(start.n?'referee':'commentator','intro',start.n++?'ready':'title',3,.95);later(()=>{const c=G.F[Math.max(0,mi)]?.c;if(mode!=='menu'&&c!==undefined)vo('commentator','intro','n'+c,3,.9)},1200);
- $('hint').textContent=matchMedia('(pointer:fine)').matches?(mode==='two'?'বাম: A D, W লাফ, S ঠেকা, F G H।  ডাইন: তীর, J K L':'তীর চাইপা চল। বাম ক্লিক মার, ডান ক্লিক টোকা দিলে ধর, চাইপা রাখলে ঠেকা, চাকা ঘুরাইলে লাফ, ডান চাইপা বাম ক্লিক শেষ প্যাঁচ'):'';clearTimeout(hintT);hintT=setTimeout(()=>$('hint').textContent='',15000)};
+ $('hint').textContent=matchMedia('(pointer:fine)').matches?(mode==='two'?'বাম: A D, W লাফ, S বসা, F G H E R T।  ডাইন: তীর, J K L U O P':'← → চল, ↑ লাফ, ↓ বস। বাম ক্লিক মার, ডান ক্লিক উইড়া মার, দুইটা একলগে এলোপাতাড়ি, চাকা শেষ লাথি, বইসা বাম ক্লিক ধর'):'';clearTimeout(hintT);hintT=setTimeout(()=>$('hint').textContent='',15000)};
 start.n=0;/* === UPGRADE: loading === */
 const LOADT=['বলীরা লুঙ্গি বাঁধতাছে…','মাঠে মাটি ফালাইতেছি…','রেফারি বাঁশি খুঁজতাছে…','চা বসাইছি, একটু খাড়া…'];
 /* returns true while the 3D scene is still being built; the match clock waits for it, except for an online guest */
@@ -1442,7 +1451,7 @@ $('b-group').onclick=()=>pick('group');$('golive').onclick=startHost;$('b-title'
 $('copy').onclick=async()=>{const t='মার শালারে! সাহস থাকলে মাঠে আয়। রুম কোড '+net.code+' '+inviteUrl();try{await navigator.clipboard.writeText(t);$('copied').textContent='কপি হইছে। এইবার দোস্তরে পাঠা।'}catch{$('copied').textContent='কপি হইলো না। নিচের লিংকটা ধইরা কপি কর।'}};
 $('b-net').onclick=()=>pick('net');$('b-help').onclick=()=>show('p-help');
 for(const b of document.querySelectorAll('.back'))b.onclick=menu;$('quit').onclick=()=>pause(true);$('pause').onclick=e=>{pause(false);e.currentTarget.blur()};$('resume').onclick=()=>show(null);$('leave').onclick=menu;
-addEventListener('keydown',e=>{if(e.code!=='Escape'&&e.code!=='KeyP'||e.repeat||e.ctrlKey||e.metaKey||mode==='menu'||!$('p-end').hidden||e.target.matches?.('input:not([type=range]),textarea,select'))return;e.preventDefault();pause(false)});
+addEventListener('keydown',e=>{if(e.code!=='Escape'&&(e.code!=='KeyP'||mode==='two')||e.repeat||e.ctrlKey||e.metaKey||mode==='menu'||!$('p-end').hidden||e.target.matches?.('input:not([type=range]),textarea,select'))return;e.preventDefault();pause(false)});
 $('pickgo').onclick=()=>{save();
  if(want==='net')return netPanel();
  if(want==='title'){mode='title';rung=0;ladder=[0,1,2,3,4,5,6].filter(i=>i!==me).sort(()=>Math.random()-.5).slice(0,3);return start([me,ladder[0]])}
@@ -1533,7 +1542,7 @@ async function enter(code,host){
   net.off.push(r.onPeers(()=>{const ps=r.peers().filter(p=>!p.sameTab&&p.presence.h===0);
    if(mode==='host')net.pl.forEach((s,i)=>{if(!s.peer||i===0)return;const p=ps.find(p=>p.peer===s.peer);
      if(!p){if(!s.bot){s.bot=1;bubble(names[i]+' ভাগছে! কম্পিউটার খেলতেছে',()=>V3?.head(i),true,200)}return}
-     const q=p.presence,a=Array.isArray(q.in)?q.in:[];'lrudbjsgx'.split('').forEach((k,j)=>A[i][k]=num(a[j],0,j<5?1:1000)|0);
+     const q=p.presence,a=Array.isArray(q.in)?q.in:[];'lrudbjsgxcfek'.split('').forEach((k,j)=>A[i][k]=num(a[j],0,j<5||j===9?1:1000)|0);
      if(Array.isArray(q.tx)&&q.tx[0]!==net.tx[i]?.[0]){net.tx[i]=[num(q.tx[0],0,1e6),num(q.tx[1],0,3)|0];shout(i,net.tx[i][1])}});
    const sig=ps.map(p=>p.peer+p.presence.c+p.presence.nm).join();if(sig!==net.sig){net.sig=sig;roster()}},lost));roster();
  }else{$('netmsg').textContent=code+' রুম খুঁজতেছি…';r.presence({h:0,c:me,nm:myName});
@@ -1587,7 +1596,7 @@ function hud(){const F=G.F,A0=mi<0?0:mi;let B0=F[A0].tg;if(!F[B0]||B0===A0||(F.l
 function tick(){T++;bubbles();before(G);sim();after(G);beat()}
 function sim(){
  if(mode==='guest'){for(const m of G.F){if(m.tx!==undefined){m.x=lerp(m.x,m.tx,.4);m.y=lerp(m.y,m.ty,.5);m.z=lerp(m.z,m.tz,.4)}m.t++}
-  const a=A[0];if(!net.watch)net.r?.presence({in:[a.l,a.r,a.u,a.d,a.b,a.j,a.s,a.g,a.x]}).catch(()=>{});
+  const a=A[0];if(!net.watch)net.r?.presence({in:[a.l,a.r,a.u,a.d,a.b,a.j,a.s,a.g,a.x,a.c,a.f,a.e,a.k]}).catch(()=>{});
   if(performance.now()-net.lastAt>2500&&!ended)say('লাইন স্লো…',5)}
  else if(mode==='menu'){if(still&&T>40)return;G.F.forEach((m,i)=>think(G,i,A[i],brains[i],1));step(G,A);if(G.over&&G.t-G.over.t>170)demoGame()}
  else{const lv=mode==='title'?clamp(level+(rung===2?1:rung===0?-1:0),0,2):mode==='host'?1:level;
